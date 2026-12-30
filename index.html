@@ -44,6 +44,14 @@ table{border-collapse:collapse;width:100%}td,th{border-top:1px solid var(--line)
 .av select{flex:1 1 10em}.pl{white-space:nowrap}.pl button{min-height:38px;padding:4px 8px;font-size:15px}
 .ans .res{grid-column:2/4;grid-row:2;padding:0 10px 10px;font-family:"Schibsted Grotesk","Noto Sans JP",sans-serif}.ans .res:empty{display:none}
 @media(max-width:760px){.ar{grid-template-columns:2.4em minmax(0,1fr)}.ak{grid-row:1/4}.an{padding-bottom:2px}.av{grid-column:2;grid-row:2}.ans .res{grid-column:2;grid-row:3}}
+.sr{font-family:"Noto Serif JP","Yu Mincho","Hiragino Mincho ProN",serif;margin-top:20px;max-width:42em}
+.sr h3{display:inline-block;border-bottom:1px solid var(--ink);letter-spacing:.4em;margin:0 0 12px;font-size:18px}
+.si{display:grid;grid-template-columns:1.7em minmax(0,1fr) auto;gap:4px;padding:3px 0;align-items:baseline}.si .v{text-align:right;padding-left:12px;font-variant-numeric:tabular-nums}.si>div{grid-column:2/4}.si b{font-weight:700}
+.cw{overflow-x:auto;margin:6px 0 4px}.card{width:auto;border:1px solid var(--ink);font-size:15px}
+.card td,.card th{border:0;padding:3px 8px;text-align:center;font-weight:400;white-space:nowrap}.card th[rowspan]{text-align:left}.card .h{border-bottom:1px solid var(--ink);font-size:13px}.card .ct{border-bottom:1px solid var(--ink)}
+.card .m{text-align:right;vertical-align:middle}.card .t{text-align:right;font-size:14px}.card .tt{border-top:1px solid var(--ink);border-bottom:3px double var(--ink)}
+.pd{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:2px 14px;margin:4px 0 0 .5em}.pd span:nth-child(3n+2){text-align:right;font-variant-numeric:tabular-nums}.pd .u{border-bottom:1px solid var(--ink)}.pd .uu{border-bottom:3px double var(--ink)}
+@media(max-width:520px){.card{font-size:13px}.card td,.card th{padding:2px 4px}.card .h{font-size:10.5px;letter-spacing:-.02em}.card .t{font-size:12px}.si{grid-template-columns:1.5em minmax(0,1fr) auto}}
 #tutor{border-top:8px solid #00a86b}
 #log{max-width:46em}#log p{white-space:pre-wrap}#log .me{font-weight:700}
 #ask{grid-template-columns:minmax(0,1fr) auto;max-width:46em}
@@ -61,7 +69,7 @@ table{border-collapse:collapse;width:100%}td,th{border-top:1px solid var(--line)
 <script>
 {
 const $=i=>document.getElementById(i),R=a=>a[Math.floor(Math.random()*a.length)],rng=(a,b,s=1)=>a+s*Math.floor(Math.random()*((b-a)/s+1)),Y=n=>n.toLocaleString('ja-JP'),sg=()=>R([-1,1]);
-const TP={item:'費目別計算（材料費・労務費）',job:'個別原価計算',dept1:'部門別計算（直接配賦法）',dept2:'部門別計算（相互配賦法）',avg:'総合原価計算（平均法）',fifo:'総合原価計算（先入先出法）',lossE:'正常減損（終点発生）',lossS:'正常減損（始点発生）',step:'工程別総合原価計算',lot:'組別総合原価計算',grade:'等級別総合原価計算',direct:'材料費・労務費の差異',oh:'製造間接費の差異',dc:'直接原価計算と全部原価計算',hl:'高低点法',cvp:'CVP分析'};
+const TP={std:'標準原価計算（検定形式）',item:'費目別計算（材料費・労務費）',job:'個別原価計算',dept1:'部門別計算（直接配賦法）',dept2:'部門別計算（相互配賦法）',avg:'総合原価計算（平均法）',fifo:'総合原価計算（先入先出法）',lossE:'正常減損（終点発生）',lossS:'正常減損（始点発生）',step:'工程別総合原価計算',lot:'組別総合原価計算',grade:'等級別総合原価計算',direct:'材料費・労務費の差異',oh:'製造間接費の差異',dc:'直接原価計算と全部原価計算',hl:'高低点法',cvp:'CVP分析'};
 const BG={term:'第1問：用語と仕訳（14問）',cvp0:'第2問：CVP分析（初級）',sales:'第2問：売上高の予算実績差異',pl:'第3問：製品別の損益計算書',stock:'第3問：仕掛品と製品の在庫原価'};
 Object.assign(TP,BG,{mock:'初級の模試（40分・100点）'});
 // 1行 = 問題文|正解|誤答|誤答|誤答|解説。成績は行番号で記録するので、追加は末尾にする
@@ -183,9 +191,22 @@ stock(){const um=rng(200,600,20),a=rng(80,160,10),b=rng(100,250,10),uc=a+b,dn=rn
 pl(){const m=rng(200,800,50),w=rng(800,1600,100),r=rng(1000,2500,100),P=()=>{const q=rng(3,9)*100,t=rng(10,40)*10,k=rng(10,40)*10,n=rng(10,40)*100,g=R([80,90]),T=m*q+w*t+r*k,s=n*g/100,c=T*g/100,p=Math.ceil(T/n*rng(120,160)/1000)*10;return{q,t,k,n,s,T,c,p,g:p*s-c}},x=P(),z=P(),O=r*(x.k+z.k),G=Math.max(1,Math.floor((x.g+z.g)*R([.3,.4,.5])/10000))*10000,cost=o=>`材料${Y(m*o.q)}＋労務${Y(w*o.t)}＋間接${Y(r*o.k)}`;return{
  d:[['直接材料の消費単価',yen(m)+'/kg'],['製品Xの材料消費量',Y(x.q)+'kg'],['製品Yの材料消費量',Y(z.q)+'kg'],['直接工の消費賃率',yen(w)+'/時間'],['製品Xの直接作業時間',x.t+'時間'],['製品Yの直接作業時間',z.t+'時間'],['製品Xの機械作業時間',x.k+'時間'],['製品Yの機械作業時間',z.k+'時間'],['当月の製造間接費総額',yen(O)],['前月の製造間接費総額',yen(O+rng(2,9)*10000)],['製品Xの生産量',ko(x.n)],['製品Yの生産量',ko(z.n)],['製品Xの販売量',ko(x.s)],['製品Yの販売量',ko(z.s)],['製品Xの販売単価',yen(x.p)],['製品Yの販売単価',yen(z.p)],['販売費および一般管理費',yen(G)]],rule:'製造間接費は機械作業時間を基準に配賦する。当月に製造を始め、作った分はすべて完成した。月初・月末の仕掛品はなく、月初の製品もない。',
  q:[['製造間接費の配賦率（機械作業1時間当たり）',r,`${Y(O)}÷（${x.k}＋${z.k}）時間`,'円'],['製品Xの製造費用合計',x.T,cost(x),'円'],['製品Yの製造費用合計',z.T,cost(z),'円'],['月末製品原価の合計',x.T-x.c+z.T-z.c,`X ${Y(x.T-x.c)}＋Y ${Y(z.T-z.c)}`,'円'],['製品Xの売上原価',x.c,`${Y(x.T)}÷生産${ko(x.n)}×販売${ko(x.s)}`,'円'],['製品Xの売上総利益',x.g,`売上高${Y(x.p*x.s)}−${Y(x.c)}`,'円'],['製品Yの売上総利益',z.g,`売上高${Y(z.p*z.s)}−売上原価${Y(z.c)}`,'円'],['会社全体の営業利益',x.g+z.g-G,`${Y(x.g)}＋${Y(z.g)}−${Y(G)}`,'円']]}}};
-const GP=[['費目別・個別・部門別',['item','job','dept1','dept2']],['総合原価計算',['avg','fifo','lossE','lossS','step','lot','grade']],['標準原価計算',['direct','oh']],['直接原価計算・CVP',['dc','hl','cvp']]];
+const GP=[['費目別・個別・部門別',['item','job','dept1','dept2']],['総合原価計算',['avg','fifo','lossE','lossS','step','lot','grade']],['標準原価計算',['std','direct','oh']],['直接原価計算・CVP',['dc','hl','cvp']]];
 const yen=n=>Y(n)+'円',ko=n=>Y(n)+'個';
 const MORE={
+std(H){const P=R(['静岡','岐阜','福井','松江','高知','長野','奈良','山形','津','甲府']),q=rng(2,8)*5,p=rng(4,12)*100,h=rng(2,6)*5,w=rng(4,12)*100,vr=rng(2,5)*50,fr=rng(3,8)*50,r=vr+fr,b=rng(1,4)*10,pb=R([20,30,40,50,60]),n=rng(10,20)*10,e=rng(1,4)*10,pe=R([20,30,40,50,60]),c=b+n-e,cu=c+e*pe/100-b*pb/100,SH=h*cu,
+ Q=n*q+sg()*rng(1,8)*10,ap=p+sg()*rng(1,5)*10,AH=SH+sg()*rng(1,8)*10,aw=w+sg()*rng(1,5)*10;let N=Math.max(100,Math.round(SH*rng(95,110)/10000)*100);if(N===AH)N+=100;const V=vr*N,F=fr*N,act=vr*AH+F+sg()*rng(2,30)*1000,M=q*p,L=h*w,O=h*r,
+ qs=[['月末仕掛品の標準原価',M*e+(L+O)*e*pe/100,`材料${yen(M)}×${ko(e)}＋（労務${Y(L)}＋間接${Y(O)}）×換算${ko(e*pe/100)}`,'円'],['材料消費数量差異',(n*q-Q)*p,`（標準${Y(n*q)}kg−実際${Y(Q)}kg）×${yen(p)}。標準消費数量は当月投入${ko(n)}×${q}kg`,'円',1],['賃率差異',(w-aw)*AH,`（${Y(w)}−${Y(aw)}）×実際${Y(AH)}時間`,'円',1],['能率差異',(SH-AH)*r,`（標準${Y(SH)}時間−実際${Y(AH)}時間）×（変動費率${Y(vr)}＋固定費率${Y(fr)}）。標準時間は当月の加工換算量${Y(cu)}個×${h}時間`,'円',1]];
+ if(H)qs.push(['材料消費価格差異',(p-ap)*Q,`（${Y(p)}−${Y(ap)}）×実際${Y(Q)}kg`,'円',1],['予算差異',vr*AH+F-act,`（${Y(vr)}×${Y(AH)}時間＋${Y(F)}）−${Y(act)}`,'円',1],['操業度差異',(AH-N)*fr,`（実際${Y(AH)}−基準${Y(N)}）時間×固定費率${yen(fr)}`,'円',1]);
+ const K='abcdefg',st=`${P}製作所は、標準原価計算を採用している。下記の資料により、次の金額を求めなさい。\n${qs.map((x,i)=>K[i]+'. '+x[0]).join('　')}\nただし、i　直接材料は製造着手のときにすべて投入されるものとする。\nii　能率差異は変動費能率差異と固定費能率差異を合計すること。\niii　解答欄の（　）のなかに不利差異の場合は（不利）、有利差異の場合は（有利）と記入すること。`,
+ cr=(l,a,b,x,y,m)=>`<tr><th rowspan="2">${l}</th><td class="h">${a}</td><td class="h">${b}</td><td rowspan="2" class="m">¥${Y(m)}</td></tr><tr><td>${x}</td><td>¥${Y(y)}</td></tr>`,
+ html=`<h3>資　料</h3><div class="si"><span>①</span><div><b>標準原価カード</b><div class="cw"><table class="card"><tr><th>A製品</th><th colspan="2" class="ct">標準原価カード</th><th class="m">金　額</th></tr>${cr('直接材料費','標準消費数量','標準単価',q+'kg',p,M)}${cr('直接労務費','標準直接作業時間','標準賃率',h+'時間',w,L)}${cr('製造間接費','標準直接作業時間','標準配賦率',h+'時間',r,O)}<tr><td colspan="3" class="t">製品1個あたりの標準原価</td><td class="m tt">¥${Y(M+L+O)}</td></tr></table></div></div></div>
+<div class="si"><span>②</span><div><b>生産データ</b><div class="pd"><span>月初仕掛品</span><span>${b}個</span><span>（加工進捗度${pb}%）</span><span>当月投入</span><span class="u">${n}個</span><span></span><span>合　計</span><span>${b+n}個</span><span></span><span>月末仕掛品</span><span class="u">${e}個</span><span>（加工進捗度${pe}%）</span><span>完成品</span><span class="uu">${c}個</span><span></span></div></div></div>
+<div class="si"><span>③</span><div><b>実際直接材料費</b>　¥${Y(Q*ap)}<br>（実際消費数量 ${Y(Q)}kg　実際単価 ¥${Y(ap)}）</div></div>
+<div class="si"><span>④</span><div><b>実際直接労務費</b>　¥${Y(AH*aw)}<br>（実際直接作業時間 ${Y(AH)}時間　実際賃率 ¥${Y(aw)}）</div></div>
+<div class="si"><span>⑤</span><div><b>製造間接費実際発生額</b>　¥${Y(act)}</div></div>
+<div class="si"><span>⑥</span><div><b>製造間接費予算</b><div class="pd"><span>変動費予算額</span><span>¥${Y(V)}</span><span>（変動費率 ¥${Y(vr)}）</span><span>固定費予算額</span><span>¥${Y(F)}</span><span></span><span>基準操業度</span><span>${Y(N)}時間</span><span>（直接作業時間）</span></div></div></div>`;
+ return{d:[],rule:'',q:qs,html,text:st,H,chk:{cu,SH,c}}},
 item(){const a=rng(200,600,20),b=rng(100,300,20),n=rng(800,1600,100),bc=b*(a+sg()*rng(5,20,5)),nc=a*(b+n)-bc,u=n-rng(40,90,10),bk=b+n-u,ls=rng(2,9),pay=rng(800,1600,10)*1000,m0=rng(100,240,10)*1000,m1=m0+sg()*rng(10,60,10)*1000;return{
  d:[['材料の月初在庫量',Y(b)+'kg'],['材料の月初在庫額',yen(bc)],['材料の当月仕入量',Y(n)+'kg'],['材料の当月仕入額',yen(nc)],['材料の当月消費量',Y(u)+'kg'],['材料の月末実地棚卸量',Y(bk-ls)+'kg'],['当月の賃金支払額',yen(pay)],['月初の未払賃金',yen(m0)],['月末の未払賃金',yen(m1)]],rule:'材料の消費単価は総平均法による。棚卸減耗はすべて正常なものである。',
  q:[['当月の材料消費額',a*u,`平均単価${yen(a)}×${Y(u)}kg`,'円'],['棚卸減耗費',a*ls,`（帳簿${Y(bk)}kg−実地${Y(bk-ls)}kg）×${yen(a)}`,'円'],['当月の賃金消費額',pay-m0+m1,`${Y(pay)}−${Y(m0)}＋${Y(m1)}`,'円']]}},
@@ -218,8 +239,8 @@ function mock(lv){const a=gen('term',lv),b=gen('cvp0',lv),c=gen('pl',lv),sec=(h,
  a.q[0].h='第1問（44点）\n空欄に当てはまる答えを選びなさい。';b.q[0].h=sec('第2問（24点）',b);c.q[0].h=sec('第3問（32点）',c);
  return{t:'mock',d:[],rule:'',q:[...a.q,...b.q,...c.q],title:TP.mock+(lv==='hard'?'：難問':''),text:'40分で全28問を解きます。70点以上が合格ラインです。時間が切れると自動で採点します。',by:'自動作成'}}
 function gen(t,lv){if(t==='mock')return mock(lv);if(!TP[t])t=R(Object.keys(BG));let d,q,rule='';
- const hd=lv==='hard'&&HD[t],mk=hd?hd:BEG[t]?()=>BEG[t]():/^dept/.test(t)?()=>MORE.dept(t==='dept2'):/^loss/.test(t)?()=>MORE.loss(t==='lossE'):MORE[t];
- if(mk)({d,q,rule}=mk());
+ const hd=lv==='hard'&&HD[t],mk=t==='std'?()=>MORE.std(lv==='hard'):hd?hd:BEG[t]?()=>BEG[t]():/^dept/.test(t)?()=>MORE.dept(t==='dept2'):/^loss/.test(t)?()=>MORE.loss(t==='lossE'):MORE[t];
+ let X={};if(mk){X=mk();({d,q,rule}=X)}
  else if(t==='direct'){const sp=rng(200,600,20),sq=rng(2,5),sr=rng(1000,1600,100),sh=rng(1,3),u=rng(200,600,20),Q=u*sq,H=u*sh,aq=Q+sg()*rng(5,20),ap=sp+sg()*rng(2,16,2),ah=H+sg()*rng(4,16),ar=sr+sg()*rng(10,60,10);
   d=[['材料の標準単価',Y(sp)+'円/kg'],['製品1個当たり標準消費量',sq+'kg'],['標準賃率',Y(sr)+'円/時間'],['製品1個当たり標準直接作業時間',sh+'時間'],['当月完成品',Y(u)+'個'],['材料の実際単価',Y(ap)+'円/kg'],['材料の実際消費量',Y(aq)+'kg'],['実際賃率',Y(ar)+'円/時間'],['実際直接作業時間',Y(ah)+'時間']];rule='月初・月末の仕掛品はない。';
   q=[['価格差異',(sp-ap)*aq,`（${Y(sp)}−${Y(ap)}）×${Y(aq)}kg`],['数量差異',(Q-aq)*sp,`（${Y(Q)}−${Y(aq)}）×${Y(sp)}円`],['賃率差異',(sr-ar)*ah,`（${Y(sr)}−${Y(ar)}）×${Y(ah)}時間`],['時間差異',(H-ah)*sr,`（${Y(H)}−${Y(ah)}）×${Y(sr)}円`]].map(x=>[...x,'円',1])}
@@ -234,7 +255,7 @@ function gen(t,lv){if(t==='mock')return mock(lv);if(!TP[t])t=R(Object.keys(BG));
   d=[['販売単価',Y(p)+'円'],['1個当たり変動費',Y(v)+'円'],['月間固定費',Y(F)+'円'],['当月販売数量',Y(n)+'個'],['目標営業利益',Y(G)+'円']];
   q=[['損益分岐点売上高',be*p,`${Y(F)}÷（${Y(p)}−${Y(v)}）＝${Y(be)}個、×${Y(p)}円`,'円'],['目標営業利益を達成する販売数量',be+k,`（${Y(F)}＋${Y(G)}）÷${Y(m)}円`,'個'],['安全余裕率',s,`（${Y(n)}−${Y(be)}）÷${Y(n)}`,'%']]}
  const o={t,d,rule,q:q.map(x=>({n:x[0],a:x[1],f:x[2],u:x[3],s:!!x[4],c:x[5],id:x[6]}))};
- o.title=TP[t]+(hd?'：難問':'');o.hd=!!hd;o.text=t==='term'?'空欄に当てはまる答えを選びなさい。\n\n実際の試験の第1問（44点分）と同じく、語句13問と仕訳1問です。間違えた語句は次から優先して出ます。':'次の資料にもとづき、答案の各項目を求めなさい。'+rule+'\n\n'+d.map(x=>x[0]+'：'+x[1]).join('\n');o.by='自動作成';return o}
+ o.title=TP[t]+(hd||X.H?'：難問':'');o.hd=!!hd;o.text=t==='term'?'空欄に当てはまる答えを選びなさい。\n\n実際の試験の第1問（44点分）と同じく、語句13問と仕訳1問です。間違えた語句は次から優先して出ます。':'次の資料にもとづき、答案の各項目を求めなさい。'+rule;if(X.text)o.text=X.text;o.html=X.html;o.chk=X.chk;o.by='自動作成';return o}
 const num=s=>s.replace(/,/g,'').match(/[\d.]+/)[0],has=(t,n)=>new RegExp('(?<![\\d.])'+n.replace('.','\\.')+'(?![\\d]|\\.\\d)').test(t.normalize('NFKC').replace(/(\d),(?=\d{3})/g,'$1'));
 let S={p:gen('cvp0'),ans:{},side:{},done:false,log:[]},sample=null,cnt=0,ok=0,busy=false,ctl=null;
 try{const c=JSON.parse(localStorage.getItem('endless-genka'));if(c){cnt=c.cnt|0;ok=c.ok|0}}catch(e){}
@@ -243,7 +264,7 @@ const right=i=>{const q=S.p.q[i],v=parse(S.ans[i]);if(q.c)return S.ans[i]===q.a;
 const ansT=q=>q.c?q.a:Y(Math.abs(q.a))+q.u+(q.s?q.a>0?'（有利）':'（不利）':''),pts=()=>S.p.q.reduce((s,q,i)=>s+(right(i)?q.pt:0),0);
 const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e};
 const rows=()=>{const t=document.createElement('table');for(const[a,b]of S.p.d){const r=t.insertRow();r.append(el('th',a),el('td',b))}return t};
-function draw(){const p=S.p;$('ttl').textContent=p.title;$('txt').textContent=p.text;$('work').className=p.t==='mock'?'mock':'';$('clock').hidden=!S.end;$('data').replaceChildren();if(p.d.length&&(p.need||S.done))$('data').append(el('h3',S.done?'資料の数値':'資料'),rows());
+function draw(){const p=S.p;$('ttl').textContent=p.title;$('txt').textContent=p.text;$('work').className=p.t==='mock'?'mock':'';$('clock').hidden=!S.end;$('data').replaceChildren();{const w=document.createElement('div');w.className='sr';if(p.html){w.innerHTML=p.html;$('data').append(w)}else if(p.d.length&&(p.by!=='Claude'||p.need||S.done)){w.append(el('h3','資　料'));p.d.forEach((x,i)=>{const r=el('div','','si');r.append(el('span',String.fromCharCode(0x2460+i)),el('span',x[0]),el('span',x[1],'v'));w.append(r)});$('data').append(w)}}
  {let h='',k=0,o=0;const tg=k=>k<14?'abcdefghijklmn'[k]:`(${k+1})`;p.q.forEach((q,i)=>{if(q.h||!o){if(o)h+='</div>';if(q.h)h+=`<div class="sec">${q.h}</div>`;h+='<div class="ans">';o=1;k=0}
  h+=`<div class="ar"><span class="ak">${tg(k++)}</span><label class="an" for="a${i}">${q.n}</label><div class="av">${q.u==='円'?'<span>¥</span>':''}${q.c?`<select id="a${i}" data-i="${i}"><option value="">選んでください</option>${q.c.map(c=>`<option>${c}</option>`).join('')}</select>`:`<input id="a${i}" data-i="${i}" inputmode="decimal" autocomplete="off">`}${q.u&&q.u!=='円'?`<span>${q.u}</span>`:''}${q.s?`<span class="pl">（<button data-s="1" data-i="${i}">有利</button><button data-s="-1" data-i="${i}">不利</button>）</span>`:''}</div><div class="res" id="r${i}"></div></div>`});$('qs').innerHTML=h+(o?'</div>':'')}
  p.q.forEach((q,i)=>{$('a'+i).value=S.ans[i]||'';$('a'+i).disabled=S.done;side(i);if(S.done){const g=right(i),r=$('r'+i);r.append(el('b',g?'正解 ':'不正解 ',g?'o':'x'),ansT(q),el('div',q.f))}});
@@ -251,8 +272,8 @@ function draw(){const p=S.p;$('ttl').textContent=p.title;$('txt').textContent=p.
 function side(i){document.querySelectorAll(`button[data-i="${i}"]`).forEach(b=>{b.setAttribute('aria-pressed',S.side[i]===+b.dataset.s);b.disabled=S.done})}
 function talk(){$('tutor').hidden=!(S.done&&sample);$('log').replaceChildren(...S.log.map(m=>el('p',m.x,m.me?'me':'')))}
 const err=e=>e&&e.code==='rate_limited'?'利用上限に達したようです。少し時間を置いてください。':e&&e.code==='not_granted'?'Claudeの利用が許可されていません。':'Claudeから答えを受け取れませんでした。';
-async function make(){if(busy)return;if(S.end&&!S.done&&!$('go').dataset.ok){$('go').dataset.ok=1;$('note').textContent='模試の途中です。やめて新しい問題に進むなら、もう一度ボタンを押してください。';return}delete $('go').dataset.ok;const lv=$('level').value,p=gen($('topic').value,lv),own=p.t==='term'||p.t==='mock',wish=$('wish').value.trim(),ex=lv!=='basic';let msg='';busy=true;$('go').disabled=true;ctl?.abort();
- if(own)msg=p.t==='mock'?'模試を始めました。':'用語は正確さを優先し、用意した問題（基本60問、難問20問）と仕訳から出しています。';
+async function make(){if(busy)return;if(S.end&&!S.done&&!$('go').dataset.ok){$('go').dataset.ok=1;$('note').textContent='模試の途中です。やめて新しい問題に進むなら、もう一度ボタンを押してください。';return}delete $('go').dataset.ok;const lv=$('level').value,p=gen($('topic').value,lv),own=p.t==='term'||p.t==='mock'||p.t==='std',wish=$('wish').value.trim(),ex=lv!=='basic';let msg='';busy=true;$('go').disabled=true;ctl?.abort();
+ if(own)msg=p.t==='mock'?'模試を始めました。':p.t==='std'?'検定と同じ形式で出しました。':'用語は正確さを優先し、用意した問題（基本60問、難問20問）と仕訳から出しています。';
  else if(sample){$('note').textContent='Claudeが問題を書いています。';try{
   const r=await sample.json(`あなたは${BG[p.t]?'原価計算の入門試験':'日商簿記2級の工業簿記'}の作問者です。下の資料の数値をすべて使い、自然な日本語の問題文を1問書いてください。
 論点：${TP[p.t]}
@@ -277,7 +298,7 @@ JSONだけを返す：{"title":"20字以内の題名","text":"問題文"}`,{cach
 async function ask(){if(busy||!sample)return;const mine=S,x=$('qtext').value.trim()||'間違えた箇所を解説してください。',p=S.p;busy=true;S.log.push({me:1,x});const a={x:'考えています。'};S.log.push(a);$('qtext').value='';talk();ctl=new AbortController();
  const ctx=`あなたは${BG[p.t]||p.t==='mock'?'原価計算の入門試験':'簿記2級の工業簿記'}の先生です。次の採点結果をもとに、受験者へ日本語で答えてください。正解と式は正しいものとして扱い、受験者の答えからミスの原因を推測します。推測は推測と示します。400字以内、Markdown記号は使いません。
 問題：${p.text}
-資料：${p.d.map(d=>d.join('：')).join('、')}
+資料：${p.html?p.html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' '):p.d.map(d=>d.join('：')).join('、')}
 条件：${p.rule}
 採点：${p.q.map((q,i)=>`${q.h?q.h+'\n':''}${q.n} 正解${ansT(q)} 解説${q.f} 受験者「${S.ans[i]||'未記入'}${q.s?S.side[i]>0?'有利':S.side[i]<0?'不利':'':''}」${right(i)?'正解':'不正解'}`).join(' / ')}
 これまでの会話：${S.log.slice(-8,-2).map(m=>(m.me?'受験者：':'先生：')+m.x).join('\n')}
