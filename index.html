@@ -5,7 +5,7 @@
 <meta name="claude:search" content="原価計算初級の範囲を中心にした非公式の練習ページ。論点と難しさを選ぶと新しい数値の問題が出て、自動で採点される。用語と仕訳、CVP分析、製品別の損益計算書、40分100点の模試、2級向けの論点がある。緑とピンクの画面。計算ドリル、模擬試験。">
 <meta name="description"content="原価計算初級の範囲を中心にした無料の練習ページ。用語と仕訳、CVP分析、売上高の差異、製品別の損益計算書、40分の模試。非公式。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;800&family=Noto+Sans+JP:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;800&family=Noto+Sans+JP:wght@400;700&family=Noto+Serif+JP:wght@400;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0a0f0c,#e9f7ef);--pink:light-dark(#ffd6e0,#4a1c2a);--line:light-dark(#9fb3a8,#3d5a4b);--em:light-dark(#007a4d,#4fdca4);--bad:light-dark(#b3123c,#ff9db3)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -33,8 +33,17 @@ button{cursor:pointer}button.main{background:#04140d;border-color:#04140d;color:
 #txt{white-space:pre-wrap;max-width:42em;font-size:17px}
 table{border-collapse:collapse;width:100%}td,th{border-top:1px solid var(--line);padding:7px 4px;text-align:left;font-weight:400}td{text-align:right}
 .q{padding:10px 0}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.row input{flex:1 1 130px;width:130px;text-align:right;font-size:18px}.row button[aria-pressed=true]{background:#04140d;color:#fff}
+.row input{flex:1 1 130px;width:130px;text-align:right;font-size:18px}.av button[aria-pressed=true]{background:#04140d;color:#fff}
 .res{font-size:15px;margin-top:4px}.o{color:var(--em)}.x{color:var(--bad)}
+.ans{border:2px solid var(--ink);margin:12px 0 20px;background:var(--bg);font-family:"Noto Serif JP","Yu Mincho","Hiragino Mincho ProN",serif}
+.ar{display:grid;grid-template-columns:2.4em minmax(0,1fr) minmax(0,1.15fr)}.ar+.ar{border-top:1px solid var(--ink)}
+.ak{grid-row:1/3;border-right:1px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:17px}
+.an{grid-column:2;grid-row:1;align-self:center;padding:10px;font-weight:400;letter-spacing:.08em}
+.av{grid-column:3;grid-row:1;display:flex;align-items:center;gap:4px;padding:6px 10px;flex-wrap:wrap}
+.av input{flex:1 1 6em;width:6em;border:0;border-bottom:1px solid var(--ink);background:transparent;text-align:right;font-size:19px;min-height:42px;padding:4px}
+.av select{flex:1 1 10em}.pl{white-space:nowrap}.pl button{min-height:38px;padding:4px 8px;font-size:15px}
+.ans .res{grid-column:2/4;grid-row:2;padding:0 10px 10px;font-family:"Schibsted Grotesk","Noto Sans JP",sans-serif}.ans .res:empty{display:none}
+@media(max-width:760px){.ar{grid-template-columns:2.4em minmax(0,1fr)}.ak{grid-row:1/4}.an{padding-bottom:2px}.av{grid-column:2;grid-row:2}.ans .res{grid-column:2;grid-row:3}}
 #tutor{border-top:8px solid #00a86b}
 #log{max-width:46em}#log p{white-space:pre-wrap}#log .me{font-weight:700}
 #ask{grid-template-columns:minmax(0,1fr) auto;max-width:46em}
@@ -235,7 +244,8 @@ const ansT=q=>q.c?q.a:Y(Math.abs(q.a))+q.u+(q.s?q.a>0?'（有利）':'（不利�
 const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e};
 const rows=()=>{const t=document.createElement('table');for(const[a,b]of S.p.d){const r=t.insertRow();r.append(el('th',a),el('td',b))}return t};
 function draw(){const p=S.p;$('ttl').textContent=p.title;$('txt').textContent=p.text;$('work').className=p.t==='mock'?'mock':'';$('clock').hidden=!S.end;$('data').replaceChildren();if(p.d.length&&(p.need||S.done))$('data').append(el('h3',S.done?'資料の数値':'資料'),rows());
- $('qs').innerHTML=p.q.map((q,i)=>`${q.h?`<div class="sec">${q.h}</div>`:''}<div class="q"><label for="a${i}">${p.q.length>8?`${i+1}. `:''}${q.n}${q.u?`（${q.u}）`:''}</label><div class="row">${q.c?`<select id="a${i}" data-i="${i}"><option value="">選んでください</option>${q.c.map(c=>`<option>${c}</option>`).join('')}</select>`:`<input id="a${i}" data-i="${i}" inputmode="decimal" autocomplete="off">`}${q.s?`<button data-s="1" data-i="${i}">有利</button><button data-s="-1" data-i="${i}">不利</button>`:''}</div><div class="res" id="r${i}"></div></div>`).join('');
+ {let h='',k=0,o=0;const tg=k=>k<14?'abcdefghijklmn'[k]:`(${k+1})`;p.q.forEach((q,i)=>{if(q.h||!o){if(o)h+='</div>';if(q.h)h+=`<div class="sec">${q.h}</div>`;h+='<div class="ans">';o=1;k=0}
+ h+=`<div class="ar"><span class="ak">${tg(k++)}</span><label class="an" for="a${i}">${q.n}</label><div class="av">${q.u==='円'?'<span>¥</span>':''}${q.c?`<select id="a${i}" data-i="${i}"><option value="">選んでください</option>${q.c.map(c=>`<option>${c}</option>`).join('')}</select>`:`<input id="a${i}" data-i="${i}" inputmode="decimal" autocomplete="off">`}${q.u&&q.u!=='円'?`<span>${q.u}</span>`:''}${q.s?`<span class="pl">（<button data-s="1" data-i="${i}">有利</button><button data-s="-1" data-i="${i}">不利</button>）</span>`:''}</div><div class="res" id="r${i}"></div></div>`});$('qs').innerHTML=h+(o?'</div>':'')}
  p.q.forEach((q,i)=>{$('a'+i).value=S.ans[i]||'';$('a'+i).disabled=S.done;side(i);if(S.done){const g=right(i),r=$('r'+i);r.append(el('b',g?'正解 ':'不正解 ',g?'o':'x'),ansT(q),el('div',q.f))}});
  $('score').textContent=S.done&&p.t==='mock'?`${pts()} / 100点　${pts()>=70?'合格ライン到達':'合格ラインまであと'+(70-pts())+'点'}`:S.done?`${p.q.filter((_,i)=>right(i)).length} / ${p.q.length} 正解`:'答案';$('grade').hidden=S.done;$('count').textContent=cnt?`このブラウザーで${cnt}問に挑戦、全問正解は${ok}問`:'';talk()}
 function side(i){document.querySelectorAll(`button[data-i="${i}"]`).forEach(b=>{b.setAttribute('aria-pressed',S.side[i]===+b.dataset.s);b.disabled=S.done})}
