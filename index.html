@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>原価計算模擬問題制作サイト</title>
+<meta name="claude:search" content="原価計算初級の範囲を中心にした非公式の練習ページ。論点と難しさを選ぶと新しい数値の問題が出て、自動で採点される。用語と仕訳、CVP分析、製品別の損益計算書、40分100点の模試、2級向けの論点がある。緑とピンクの画面。計算ドリル、模擬試験。">
+<meta name="description"content="原価計算初級の範囲を中心にした無料の練習ページ。用語と仕訳、CVP分析、売上高の差異、製品別の損益計算書、40分の模試。非公式。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;800&family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0a0f0c,#e9f7ef);--pink:light-dark(#ffd6e0,#4a1c2a);--line:light-dark(#9fb3a8,#3d5a4b);--em:light-dark(#007a4d,#4fdca4);--bad:light-dark(#b3123c,#ff9db3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Schibsted Grotesk","Noto Sans JP","Yu Gothic UI",sans-serif;overflow-x:clip}
+header,section{padding:24px max(16px,calc((100vw - 1200px)/2))}
+header{background:#00a86b;color:#04140d}
+footer{padding:24px max(16px,calc((100vw - 1200px)/2));border-top:8px solid #00a86b;font-size:14px}footer p{max-width:60em}footer a{color:inherit}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;font-weight:800;margin:0 0 16px}
+h1 span{display:inline-block}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.top p{flex:none;margin:4px 0 0;font-weight:700}h2{font-size:24px;line-height:1.35;margin:0 0 12px}h3{font-size:18px;margin:20px 0 8px}
+p{margin:0 0 12px}
+form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:12px;align-items:end}
+label{font-weight:700;display:block}
+button,input,select{font:inherit;color:var(--ink);min-height:46px;border:1px solid var(--line);background:var(--bg);padding:8px 12px;border-radius:0}
+select,form input{width:100%}
+.sec{white-space:pre-wrap;border-top:4px solid var(--ink);padding:16px 0 8px;margin-top:20px}
+#clock{position:sticky;top:0;z-index:1;background:#04140d;color:#fff;padding:8px 12px;font-weight:700;font-variant-numeric:tabular-nums}
+.mock #txt{max-width:none}.mock #qs,.mock #data{max-width:760px}
+button{cursor:pointer}button.main{background:#04140d;border-color:#04140d;color:#fff;font-weight:700}button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#note{margin:12px 0 0;min-height:1.7em}
+#work{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);padding:0}
+#work>div{padding:28px 24px 40px}#work>div:first-child{padding-left:max(16px,calc((100vw - 1200px)/2))}#work>div:last-child{padding-right:max(16px,calc((100vw - 1200px)/2));background:var(--pink)}
+#txt{white-space:pre-wrap;max-width:42em;font-size:17px}
+table{border-collapse:collapse;width:100%}td,th{border-top:1px solid var(--line);padding:7px 4px;text-align:left;font-weight:400}td{text-align:right}
+.q{padding:10px 0}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row input{flex:1 1 130px;width:130px;text-align:right;font-size:18px}.row button[aria-pressed=true]{background:#04140d;color:#fff}
+.res{font-size:15px;margin-top:4px}.o{color:var(--em)}.x{color:var(--bad)}
+#tutor{border-top:8px solid #00a86b}
+#log{max-width:46em}#log p{white-space:pre-wrap}#log .me{font-weight:700}
+#ask{grid-template-columns:minmax(0,1fr) auto;max-width:46em}
+#work.mock{grid-template-columns:minmax(0,1fr)}#work.mock>div{padding-inline:max(16px,calc((100vw - 1200px)/2))}#work.mock>div:first-child{padding-bottom:8px}
+@media(max-width:760px){form{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}form .w{grid-column:1/-1}#work{grid-template-columns:minmax(0,1fr)}#work>div,#work>div:first-child,#work>div:last-child{padding:24px 16px}}
+</style></head><body>
+<header><div class="top"><h1><span>原価計算</span><span>模擬問題制作サイト</span></h1><p>作：田邊</p></div>
+<form id="make"><div><label for="topic">論点</label><select id="topic"></select></div><div><label for="level">難しさ</label><select id="level"><option value="hard">難問</option><option value="basic">基本</option></select></div><input id="wish" type="hidden"><button class="main w" id="go">問題を出す</button></form>
+<p id="note" role="status">最初の1問は基本の見本です。「難問」は初級の全論点と模試で、逆算や引っかけのある問題に変わります。</p></header>
+<section id="work"><div><h2 id="ttl"></h2><div id="txt"></div><div id="data"></div></div>
+<div><p id="clock" role="timer" hidden></p><h2 id="score">答案</h2><div id="qs"></div><button class="main" id="grade">採点する</button><p id="count"></p></div></section>
+<section id="tutor" hidden><h2>Claudeに質問する</h2><div id="log" aria-live="polite"></div>
+<form id="ask"><div><label for="qtext">わからないところ</label><input id="qtext" maxlength="300" placeholder="空欄なら、間違えた箇所を解説します"></div><button class="main">聞く</button></form></section>
+<footer><p>個人が作成した非公式の学習用ページです。日本商工会議所および各検定試験とは関係ありません。問題はすべて独自に作成したもので、内容の正確さや合格を保証するものではありません。</p><p>試験の範囲や日程は、<a href="https://www.kentei.ne.jp/bookkeeping/ca">日本商工会議所の検定サイト</a>で確認してください。</p><p>成績はこのブラウザーの中だけに保存され、運営者には送信されません。文字の表示にGoogle Fontsを使っています。</p></footer>
+<script>
+{
+const $=i=>document.getElementById(i),R=a=>a[Math.floor(Math.random()*a.length)],rng=(a,b,s=1)=>a+s*Math.floor(Math.random()*((b-a)/s+1)),Y=n=>n.toLocaleString('ja-JP'),sg=()=>R([-1,1]);
+const TP={item:'費目別計算（材料費・労務費）',job:'個別原価計算',dept1:'部門別計算（直接配賦法）',dept2:'部門別計算（相互配賦法）',avg:'総合原価計算（平均法）',fifo:'総合原価計算（先入先出法）',lossE:'正常減損（終点発生）',lossS:'正常減損（始点発生）',step:'工程別総合原価計算',lot:'組別総合原価計算',grade:'等級別総合原価計算',direct:'材料費・労務費の差異',oh:'製造間接費の差異',dc:'直接原価計算と全部原価計算',hl:'高低点法',cvp:'CVP分析'};
+const BG={term:'第1問：用語と仕訳（14問）',cvp0:'第2問：CVP分析（初級）',sales:'第2問：売上高の予算実績差異',pl:'第3問：製品別の損益計算書',stock:'第3問：仕掛品と製品の在庫原価'};
+Object.assign(TP,BG,{mock:'初級の模試（40分・100点）'});
+// 1行 = 問題文|正解|誤答|誤答|誤答|解説。成績は行番号で記録するので、追加は末尾にする
+const BANK=`家具工場で、机の天板になる木材を消費した。これは（　）である。|直接材料費|間接材料費|直接経費|一般管理費|特定の製品の一部になる材料なので直接材料費です。
+工場全体で使う軍手や清掃用品の消費額は（　）である。|間接材料費|直接材料費|間接労務費|販売費|どの製品のためか特定できない物品の消費です。
+パソコンに組み込むために購入した液晶パネルの消費額は（　）である。|直接材料費|間接材料費|直接経費|間接経費|製品にそのまま取り付ける部品（買入部品）は直接材料費です。
+複数の製品を作る機械に差す潤滑油の消費額は（　）である。|間接材料費|直接材料費|直接経費|一般管理費|機械を動かすための消耗品で、製品ごとに特定できません。
+縫製工場で、シャツを縫う作業をした工員の賃金は（　）である。|直接労務費|間接労務費|直接経費|販売費|製品を直接加工する作業の賃金です。
+工場長の給料は（　）である。|間接労務費|直接労務費|一般管理費|販売費|工場で働く人の給料ですが、特定の製品には結び付きません。
+直接工が機械の修理を手伝った時間の賃金は（　）である。|間接労務費|直接労務費|間接経費|一般管理費|直接工の賃金でも、製品を加工していない時間の分は間接労務費です。
+特定の製品のメッキ加工を外部の業者に頼んで支払った代金は（　）である。|直接経費|間接経費|直接材料費|直接労務費|外注加工賃は、代表的な直接経費です。
+特定の製品を作るために支払う特許権使用料は（　）である。|直接経費|間接経費|一般管理費|販売費|特定の製品に結び付く経費です。
+複数の製品を作る工場建物の減価償却費は（　）である。|間接経費|直接経費|間接材料費|一般管理費|工場の費用なので製造原価ですが、製品ごとには特定できません。
+複数の製品を作る工場の電気代は（　）である。|間接経費|間接材料費|直接経費|販売費|材料費でも労務費でもない、工場共通の費用です。
+本社ビルの減価償却費は（　）である。|一般管理費|間接経費|直接経費|販売費|同じ減価償却費でも、本社なら一般管理費、工場なら製造原価です。
+新製品を宣伝するテレビ広告費は（　）である。|販売費|一般管理費|間接経費|直接経費|製品を売るための費用です。
+営業担当者の給料は（　）である。|販売費|間接労務費|直接労務費|製造間接費|工場ではなく販売活動のための費用です。
+会社全体を経営する役員の報酬は（　）である。|一般管理費|間接労務費|販売費|直接労務費|会社全体を管理するための費用です。
+完成した製品を得意先へ届ける運送費は（　）である。|販売費|直接経費|間接経費|製造間接費|完成後に、売るためにかかる費用です。
+材料費、労務費、経費という分け方は、（　）による分類である。|何を消費したか|製品との関連|操業度との関連|発生した部門|物、労働力、それ以外という、消費した資源の種類で分けます。
+直接費と間接費という分け方は、（　）による分類である。|製品との関連|何を消費したか|操業度との関連|発生した時期|特定の製品のための消費だとわかるかどうかで分けます。
+変動費と固定費という分け方は、（　）による分類である。|操業度との関連|製品との関連|何を消費したか|発生した部門|生産量や販売量が変わったときの動き方で分けます。
+間接材料費、間接労務費、間接経費の合計を（　）という。|製造間接費|製造直接費|総原価|販売費|製造にかかった間接費の合計です。
+製造直接費と製造間接費の合計を（　）という。|製造原価|総原価|売上総利益|一般管理費|製品を作るためにかかった原価です。
+製造原価に販売費および一般管理費を加えたものを（　）という。|総原価|売上原価|製造間接費|変動費|作る、売る、管理するための原価の全体です。
+直接費を、それがかかった製品に直接集計することを（　）という。|直課|配賦|繰越|相殺|賦課ともいいます。
+複数の製品に共通してかかった原価を、作業時間などの割合で各製品に割り当てることを（　）という。|配賦|直課|相殺|繰越|直接結び付けられないので、基準を使って割り当てます。
+製造間接費を割り当てるときに使う、作業時間や機械運転時間などを（　）という。|配賦基準|損益分岐点|販売単価|貢献利益|割り当ての物差しです。
+製造間接費の合計を配賦基準の合計で割ると（　）が求められる。|配賦率|貢献利益率|売上総利益率|変動費率|配賦額は、配賦率に各製品の配賦基準量を掛けて求めます。
+製造の途中で、まだ完成していないものを（　）という。|仕掛品|製品|商品|貯蔵品|完成すると製品になります。
+自社の工場で作って完成し、まだ売れていないものを（　）という。|製品|仕掛品|材料|売上原価|売れると、その原価は売上原価になります。
+当月に販売した製品の製造原価を（　）という。|売上原価|総原価|製造間接費|販売費|作った分ではなく、売れた分の製造原価です。
+売上総利益から販売費および一般管理費を差し引くと（　）になる。|営業利益|貢献利益|経常利益|売上原価|本業の利益です。
+売上高と売上原価の差で、粗利とも呼ばれる利益は（　）である。|売上総利益|営業利益|貢献利益|当期純利益|販売費および一般管理費を引く前の利益です。
+販売量が増減しても、一定期間の総額が変わらない原価を（　）という。|固定費|変動費|直接材料費|売上原価|1個当たりでは、量が増えるほど小さくなります。
+生産量や販売量に比例して総額が増える原価を（　）という。|変動費|固定費|一般管理費|減価償却費|1個当たりでは一定です。
+毎月同じ金額を支払う店舗の家賃は（　）である。|固定費|変動費|直接材料費|貢献利益|客数が変わっても総額が変わりません。
+ラーメン店で、客数に比例して増える麺の材料費は（　）である。|変動費|固定費|一般管理費|営業利益|1杯ごとにかかります。
+貢献利益から固定費を差し引くと（　）になる。|営業利益|売上総利益|変動費|売上高|CVP分析での営業利益の求め方です。
+貢献利益を売上高で割ると（　）が求められる。|貢献利益率|変動費率|営業利益率|配賦率|売上高のうち、固定費の回収と利益に回せる割合です。
+変動費を売上高で割ると（　）が求められる。|変動費率|貢献利益率|営業利益率|売上総利益率|1から変動費率を引くと貢献利益率です。
+営業利益がちょうどゼロになる売上高を（　）の売上高という。|損益分岐点|目標利益|予算|前期|これを超えると利益、下回ると損失です。
+損益分岐点では、貢献利益と（　）が等しくなる。|固定費|変動費|売上高|営業利益|貢献利益で固定費をちょうど回収できる点です。
+ほかの条件が同じで固定費だけが増えると、損益分岐点の売上高は（　）。|上昇する|低下する|変化しない|ゼロになる|回収すべき固定費が増えるからです。
+ほかの条件が同じで単位当たり変動費だけが下がると、損益分岐点の売上高は（　）。|低下する|上昇する|変化しない|ゼロになる|貢献利益率が上がるからです。
+原価、販売量、利益の関係を調べる分析を（　）という。|CVP分析|予算実績差異分析|材料の棚卸|製造間接費の配賦|原価（Cost）、販売量（Volume）、利益（Profit）の頭文字です。
+変動費率と貢献利益率を合計すると、必ず（　）になる。|100％|50％|0％|固定費率|売上高は変動費と貢献利益に分かれます。
+予算と実績の差を計算し、その原因を調べることを（　）という。|予算実績差異分析|CVP分析|製造間接費の配賦|材料の棚卸|利益が計画と違った理由を知るために行います。
+実際の販売単価が予算と違ったために生じる売上高の差を（　）という。|販売価格差異|販売数量差異|配賦差異|材料数量差異|単価の違いが原因です。
+実際の販売量が予算と違ったために生じる売上高の差を（　）という。|販売数量差異|販売価格差異|配賦差異|材料価格差異|量の違いが原因です。
+実際の売上高が予算を上回ったとき、その差は（　）である。|有利差異|不利差異|配賦差異|材料差異|利益を増やす方向の差は有利です。
+予算販売単価に予算販売量を掛けると（　）になる。|予算売上高|実際売上高|売上原価|貢献利益|計画した売上高です。
+販売数量差異は、販売量の差に（　）を掛けて求める。|予算販売単価|実際販売単価|単位当たり製造原価|配賦率|数量の影響だけを取り出すため、単価は予算を使います。
+販売価格差異は、販売単価の差に（　）を掛けて求める。|実際販売量|予算販売量|当月生産量|月末在庫量|実際に売れた数の分だけ、単価の違いが影響します。
+製品別の損益計算書を作ると、（　）がわかる。|どの製品が利益を出しているか|誰が材料を発注したか|どの銀行から借りているか|株主が何人いるか|製品ごとの売上高、売上原価、売上総利益を比べます。
+原価とは、ある目的のために消費した（　）を金額で表したものである。|資源|利益|収益|資本金|物、労働力、サービスなどの資源です。
+製品の販売やサービスの提供で得られる成果を金額で表したものを（　）という。|収益|原価|費用|資源|売上高が代表例です。
+製品の原価ではなく、責任者ごとに原価を管理したいときは、原価を（　）別に集計する。|部門|製品|得意先|株主|部門ごとに責任者がいるため、責任と原価を結び付けられます。
+美容院で消費したシャンプー液の原価は（　）である。|材料費|労務費|減価償却費|広告宣伝費|サービス業でも、物の消費は材料費です。
+次のうち、製造原価に含まれないものは（　）である。|借入金の利息|工場の電気代|工場長の給料|製品に使う材料の消費額|利息は財務活動の費用で、製造原価には入りません。
+製品ごとに製造原価を集計する補助簿は（　）である。|原価元帳|材料元帳|仕入先元帳|得意先元帳|製品別の原価の明細を記録します。
+月初仕掛品がないとき、当月の製造費用から（　）を差し引くと、完成品の原価になる。|月末仕掛品原価|月末製品原価|売上原価|販売費|まだ完成していない分を除きます。
+直接工の消費賃率に、製品を直接加工した時間を掛けると（　）になる。|直接労務費|直接材料費|製造間接費|一般管理費|賃率は1時間当たりの賃金です。
+工場の従業員食堂について、会社が負担した費用（福利施設負担額）は（　）である。|間接経費|間接労務費|直接経費|一般管理費|人に関する費用でも、賃金や社会保険料ではなく施設の費用なので間接経費です。
+工員の社会保険料のうち、会社が負担した分（法定福利費）は（　）である。|間接労務費|間接経費|直接労務費|一般管理費|労働力を使うためにかかる費用で、特定の製品には結び付けません。
+直接工が材料の到着を待っていた時間（手待時間）の賃金は（　）である。|間接労務費|直接労務費|間接経費|販売費|直接工でも、製品を加工していない時間の賃金は間接労務費です。
+倉庫で材料が減った分のうち、通常起こる程度の棚卸減耗費は（　）である。|間接経費|直接材料費|間接材料費|販売費|材料の話ですが、製造のために使った分ではないので間接経費です。
+工場で使うドライバーなど、少額の消耗工具器具備品の消費額は（　）である。|間接材料費|間接経費|直接材料費|直接経費|減価償却する設備とは違い、少額の工具は材料費として扱います。
+材料の購入代価に、引取運賃などの付随費用を加えた金額を、材料の（　）という。|取得原価|製造原価|総原価|売上原価|買うためにかかった費用も材料の原価に含めます。
+工場と本社が同じ建物に入っているとき、その建物の減価償却費は（　）。|使用面積などで製造原価と一般管理費に分ける|全額を製造原価にする|全額を一般管理費にする|全額を販売費にする|両方のための費用なので、合理的な基準で分けます。
+販売量が増えたとき、製品1個当たりの固定費は（　）。|低下する|上昇する|変化しない|ゼロになる|総額が一定なので、数量が増えるほど1個当たりは小さくなります。
+販売量が増えたとき、製品1個当たりの変動費は（　）。|変化しない|低下する|上昇する|ゼロになる|総額は増えますが、1個当たりは一定です。
+販売単価と1個当たり変動費が、どちらも50円ずつ上がった。固定費が同じなら、損益分岐点の販売量は（　）。|変化しない|低下する|上昇する|ゼロになる|1個当たりの貢献利益が変わらないからです。売上高で見た損益分岐点は変わります。
+販売単価と1個当たり変動費が、どちらも10％上がった。固定費が同じなら、損益分岐点の売上高は（　）。|変化しない|低下する|上昇する|ゼロになる|貢献利益率が変わらないからです。販売量で見た損益分岐点は下がります。
+貢献利益率が40％のとき、固定費が20万円増えると、損益分岐点の売上高は（　）。|50万円増える|20万円増える|8万円増える|12万円増える|20万円÷40％＝50万円です。掛けるのではなく割ります。
+貢献利益率が30％の会社で、損益分岐点を超えた後に売上高が100万円増えると、営業利益は（　）。|30万円増える|100万円増える|70万円増える|変化しない|固定費は回収済みなので、増えた貢献利益がそのまま利益になります。
+当月に作って完成した製品が1個も売れなかったとき、その製造原価は（　）。|月末製品の原価になる|全額が売上原価になる|全額が販売費になる|全額が製造間接費になる|売上原価になるのは、売れた分だけです。
+実際の販売単価が予算より低く、実際の販売量が予算より多かった。このとき（　）。|価格差異は不利、数量差異は有利|価格差異は有利、数量差異は不利|どちらも有利|どちらも不利|単価と数量を別々に、実際から予算を引いて判断します。
+予算売上高は500万円、実際売上高は480万円で、販売数量差異は30万円の有利差異だった。販売価格差異は（　）である。|50万円の不利差異|20万円の不利差異|10万円の有利差異|50万円の有利差異|全体で20万円の不利なので、−20万円−30万円＝−50万円です。
+月末仕掛品原価を誤って大きく計算すると、完成品の原価は（　）。|小さくなりすぎる|大きくなりすぎる|変化しない|ゼロになる|同じ製造費用を分け合うので、一方が増えればもう一方は減ります。
+製造間接費60万円を直接作業時間で配賦する。製品Xが200時間、製品Yが300時間のとき、製品Xへの配賦額は（　）である。|24万円|36万円|30万円|60万円|60万円÷500時間×200時間＝24万円です。
+1個当たりの貢献利益がマイナスの製品は、販売量を増やすほど営業利益が（　）。|減少する|増加する|変化しない|ゼロになる|1個売るたびに損が増えるので、数量では取り返せません。
+固定費が90万円、1個当たりの貢献利益が300円のとき、営業利益60万円を得る販売量は（　）である。|5,000個|3,000個|2,000個|7,000個|（90万円＋60万円）÷300円です。固定費も回収する必要があります。`.split('\n').map(x=>x.split('|'));
+const JB=[['材料を掛けで購入した。','材料','買掛金','製品','現金'],['製品を作るため、材料を直接材料として消費した。','仕掛品','材料','製造間接費','買掛金'],['工場の消耗品として、材料を間接材料として消費した。','製造間接費','材料','仕掛品','製品'],['直接工の賃金のうち、製品を直接加工した分を集計した。','仕掛品','賃金','製造間接費','現金'],['工員の賃金のうち、間接作業の分を集計した。','製造間接費','賃金','仕掛品','製品'],['製造間接費を製品に配賦した。','仕掛品','製造間接費','製品','材料'],['作っていた製品が完成した。','製品','仕掛品','売上原価','材料'],['製品を販売し、売れた分の製造原価を計上した。','売上原価','製品','売上','仕掛品'],['製品を販売し、代金は掛けとした。','売掛金','売上','現金','製品']];
+let mem={};try{mem=JSON.parse(localStorage.getItem('endless-terms'))||{}}catch(e){}
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const BASE=60; // これより後ろの行が難問
+function hardJ(){const l=(a,b,y)=>`（${a}）${Y(y)} ／（${b}）${Y(y)}`,k=R([0,1,2]);let s,a,b,y,z,x,f;
+ if(k===0){const r=rng(10,25)*100,h=rng(8,20)*10,g=h+rng(2,5)*10;s=`製造間接費を、機械作業時間を基準に配賦した。配賦率は1時間当たり${Y(r)}円、機械作業時間は${h}時間、直接作業時間は${g}時間である。`;[a,b,y,z,x,f]=['仕掛品','製造間接費',r*h,r*g,'製品',`配賦率${Y(r)}円×機械作業時間${h}時間`]}
+ else if(k===1){const u=rng(8,30)*100,n=rng(5,15)*100,m=n-rng(1,3)*100;s=`製品が${Y(n)}個完成し、このうち${Y(m)}個を販売した。完成品の原価は1個当たり${Y(u)}円である。完成したときの仕訳を考える。`;[a,b,y,z,x,f]=['製品','仕掛品',u*n,u*m,'売上原価',`${Y(u)}円×完成${Y(n)}個`]}
+ else{const u=rng(8,30)*100,n=rng(5,15)*100,m=n-rng(1,3)*100;s=`当月に完成した製品${Y(n)}個の原価は${Y(u*n)}円で、このうち${Y(m)}個を販売した。月初製品はない。売れた分の製造原価を計上する仕訳を考える。`;[a,b,y,z,x,f]=['売上原価','製品',u*m,u*n,'売上',`${Y(u*n)}円÷${Y(n)}個×販売${Y(m)}個`]}
+ const o=[l(a,b,y),l(b,a,y),l(a,b,z),l(x,b,y)];return[`仕訳：${s}正しい仕訳は（　）である。（左が借方、右が貸方）`,o[0],`${f}。借方は${a}、貸方は${b}です。`,'',0,mix(o)]}
+function terms(H){const w=i=>(mem[i]===0?3:mem[i]===undefined?2:0)+Math.random()*2.5,ids=BANK.map((_,i)=>[i,w(i)]).filter(x=>(x[0]>=BASE)===!!H).sort((a,b)=>b[1]-a[1]).slice(0,13).map(x=>x[0]);
+ const j=R(JB),y=rng(20,300)*10000,l=(a,b)=>`（${a}）${Y(y)} ／（${b}）${Y(y)}`,q=ids.map(i=>[BANK[i][0],BANK[i][1],BANK[i][5],'',0,mix(BANK[i].slice(1,5)),i]);
+ if(H){q.push(hardJ());return{d:[],rule:'',q}}
+ q.push([`仕訳：${j[0]}金額は${Y(y)}円である。正しい仕訳は（　）である。（左が借方、右が貸方）`,l(j[1],j[2]),`借方は${j[1]}、貸方は${j[2]}です。`,'',0,mix([l(j[1],j[2]),l(j[2],j[1]),l(j[3],j[2]),l(j[1],j[4])])]);return{d:[],rule:'',q}}
+const BEG={term:terms,
+cvp0(){const p=rng(4,20)*200,r=rng(25,60,5),m=p*r/100,v=p-m,v1=Math.round(v*R([.4,.5,.6])/10)*10,be=rng(5,20)*100,F=m*be,f1=Math.floor(F*.4/1000)*1000,f2=Math.floor(F*.35/1000)*1000,n=be+rng(1,8)*100,c=R([[`販売単価を${yen(p+rng(1,3)*50)}に上げる`,'低下する','貢献利益率が上がります。'],[`販売単価を${yen(p-rng(1,3)*10)}に下げる`,'上昇する','貢献利益率が下がります。'],[`家賃を月${yen(f1+rng(2,9)*10000)}に上げる`,'上昇する','回収する固定費が増えます。'],[`材料費を1個当たり${yen(v1-10)}に下げる`,'低下する','貢献利益率が上がります。'],[`販売量だけを${ko(n+200)}に増やす`,'変化しない','販売量は損益分岐点の計算に使いません。']]);return{
+ d:[['販売単価',yen(p)],['材料費（1個当たり変動費）',yen(v1)],['包装・配送費（1個当たり変動費）',yen(v-v1)],['家賃（月間固定費）',yen(f1)],['正社員の給料（月間固定費）',yen(f2)],['減価償却費（月間固定費）',yen(F-f1-f2)],['月間の予定販売量',ko(n)]],rule:'月初・月末の在庫はなく、当月に作った分はすべて当月に販売する。',
+ q:[['月間固定費の合計',F,`${Y(f1)}＋${Y(f2)}＋${Y(F-f1-f2)}`,'円'],['予定販売量での変動費合計',v*n,`（${Y(v1)}＋${Y(v-v1)}）×${ko(n)}`,'円'],['予定販売量での営業利益',m*n-F,`貢献利益${Y(m*n)}−固定費${Y(F)}`,'円'],['貢献利益率',r,`（${Y(p)}−${Y(v)}）÷${Y(p)}`,'%'],['損益分岐点の売上高',be*p,`${Y(F)}÷${r}％`,'円'],[`ほかの条件を変えずに${c[0]}と、損益分岐点の売上高は（　）`,c[1],c[2],'',0,['上昇する','低下する','変化しない']]]}},
+sales(){const p=rng(10,60)*100,n=rng(5,30)*100,a=p+sg()*rng(1,8)*20,k=n+sg()*rng(1,9)*20;return{
+ d:[['予算販売単価',yen(p)],['予算販売量',ko(n)],['実際販売単価',yen(a)],['実際販売量',ko(k)]],rule:'売上高の差異を、販売価格差異と販売数量差異に分ける。',
+ q:[['予算売上高',p*n,`${yen(p)}×${ko(n)}`,'円'],['実際売上高',a*k,`${yen(a)}×${ko(k)}`,'円'],['販売価格差異',(a-p)*k,`（実際${Y(a)}−予算${Y(p)}）×実際${ko(k)}`,'円',1],['販売数量差異',(k-n)*p,`（実際${Y(k)}−予算${Y(n)}）×予算${yen(p)}`,'円',1]]}},
+stock(){const um=rng(200,600,20),uc=rng(200,800,20),dn=rng(8,30)*100,e=rng(1,5)*40,pe=R([25,50,75]),x=e*pe/100,sd=dn-rng(1,5)*50,u=um+uc,E=um*e+uc*x,M=um*(dn+e),C=uc*(dn+x);return{
+ d:[['当月の製造着手量',ko(dn+e)],['当月の完成量',ko(dn)],['月末仕掛品',ko(e)],['月末仕掛品の加工進捗度',pe+'%'],['当月の直接材料費',yen(M)],['当月の加工費',yen(C)],['当月の販売量',ko(sd)]],rule:'材料は工程の始点ですべて投入する。月初の仕掛品と製品はない。',
+ q:[['月末仕掛品原価',E,`材料${yen(um)}×${ko(e)}＋加工費${yen(uc)}×換算${ko(x)}`,'円'],['完成品の原価',u*dn,`${Y(M+C)}−${Y(E)}`,'円'],['月末製品原価',u*(dn-sd),`完成品1個${yen(u)}×売れ残り${ko(dn-sd)}`,'円'],['売上原価',u*sd,`${yen(u)}×販売${ko(sd)}`,'円']]}},
+pl(){const m=rng(200,800,50),w=rng(800,1600,100),h=rng(1000,2500,100),P=()=>{const q=rng(3,9)*100,t=rng(10,40)*10,n=rng(10,40)*100,k=R([80,90,100]),T=m*q+(w+h)*t,s=n*k/100,c=T*k/100,p=Math.ceil(T/n*rng(120,160)/1000)*10;return{q,t,n,s,T,c,p,g:p*s-c}},x=P(),z=P(),G=Math.max(1,Math.floor((x.g+z.g)*R([.3,.4,.5])/10000))*10000;return{
+ d:[['直接材料の消費単価',yen(m)+'/kg'],['製品Xの材料消費量',Y(x.q)+'kg'],['製品Yの材料消費量',Y(z.q)+'kg'],['直接工の消費賃率',yen(w)+'/時間'],['製品Xの直接作業時間',x.t+'時間'],['製品Yの直接作業時間',z.t+'時間'],['製造間接費の配賦率',yen(h)+'/時間'],['製品Xの生産量',ko(x.n)],['製品Yの生産量',ko(z.n)],['製品Xの販売量',ko(x.s)],['製品Yの販売量',ko(z.s)],['製品Xの販売単価',yen(x.p)],['製品Yの販売単価',yen(z.p)],['販売費および一般管理費',yen(G)]],rule:'製造間接費は直接作業時間を基準に配賦する。当月に製造を始め、作った分はすべて完成した。月初・月末の仕掛品はなく、月初の製品もない。',
+ q:[['製造間接費の合計',h*(x.t+z.t),`${yen(h)}×（${x.t}＋${z.t}）時間`,'円'],...[['X',x],['Y',z]].map(([i,o])=>[`製品Xの製造費用合計`.replace('X',i),o.T,`材料${Y(m*o.q)}＋労務${Y(w*o.t)}＋間接${Y(h*o.t)}`,'円']),...[['X',x],['Y',z]].map(([i,o])=>[`製品${i}の売上原価`,o.c,`${Y(o.T)}÷生産${ko(o.n)}×販売${ko(o.s)}`,'円']),...[['X',x],['Y',z]].map(([i,o])=>[`製品${i}の売上総利益`,o.g,`売上高${Y(o.p*o.s)}−${Y(o.c)}`,'円']),['会社全体の営業利益',x.g+z.g-G,`${Y(x.g)}＋${Y(z.g)}−${Y(G)}`,'円']]}}};
+const HD={term:()=>terms(true),
+cvp0(){const p=rng(4,20)*200,r=rng(25,60,5),m=p*r/100,be=rng(5,20)*100,n=be+rng(2,9)*100,F=m*be,j=rng(3,12)*100,k=rng(1,4)*100,G=m*j,A=m*k,S=p*n;return{
+ d:[['当月の販売量',ko(n)],['当月の売上高',yen(S)],['当月の変動費総額',yen((p-m)*n)],['当月の固定費',yen(F)],['前月の売上高',yen(p*(n-rng(1,5)*10))],['目標営業利益',yen(G)],['来月の広告費（固定費）の増加額',yen(A)]],rule:'販売単価、1個当たり変動費は毎月同じである。月初・月末の在庫はない。',
+ q:[['貢献利益率',r,`（${Y(S)}−${Y((p-m)*n)}）÷${Y(S)}`,'%'],['当月の損益分岐点の売上高',p*be,`${Y(F)}÷${r}％`,'円'],['当月の条件で目標営業利益を得る売上高',p*(be+j),`（${Y(F)}＋${Y(G)}）÷${r}％`,'円'],['当月の売上高が、赤字にならずに減ってもよい金額',p*(n-be),`${Y(S)}−${Y(p*be)}`,'円'],['広告費を増やした後の損益分岐点の売上高',p*(be+k),`（${Y(F)}＋${Y(A)}）÷${r}％`,'円'],['広告費を増やしても当月と同じ営業利益を得るために、追加で必要な販売量',k,`${Y(A)}÷1個当たり貢献利益${yen(m)}`,'個']]}},
+sales(){const P=()=>{const p=rng(10,60)*100,n=rng(5,30)*100,a=p+sg()*rng(1,8)*20,k=n+sg()*rng(1,9)*20;return{p,n,a,k}},x=P();let y=P();while(x.a*x.k-x.p*x.n+y.a*y.k-y.p*y.n===0)y=P();const D=x.a*x.k-x.p*x.n+y.a*y.k-y.p*y.n,row=(i,o)=>[[`製品${i}の予算売上高`,yen(o.p*o.n)],[`製品${i}の予算販売量`,ko(o.n)],[`製品${i}の実際売上高`,yen(o.a*o.k)],[`製品${i}の実際販売量`,ko(o.k)]],an=(i,o)=>[[`製品${i}の販売価格差異`,(o.a-o.p)*o.k,`単価は割り算で求める。（実際${Y(o.a)}−予算${Y(o.p)}）×実際${ko(o.k)}`,'円',1],[`製品${i}の販売数量差異`,(o.k-o.n)*o.p,`（実際${Y(o.k)}−予算${Y(o.n)}）×予算${yen(o.p)}`,'円',1]];return{
+ d:[...row('X',x),...row('Y',y)],rule:'製品ごとに、売上高の差異を販売価格差異と販売数量差異に分ける。',q:[...an('X',x),...an('Y',y),['会社全体の売上高差異',D,'4つの差異の合計。実際売上高の合計−予算売上高の合計でも求められる','円',1]]}},
+stock(){const um=rng(200,600,20),a=rng(80,160,10),b=rng(100,250,10),uc=a+b,dn=rng(8,30)*100,e=rng(1,5)*40,pe=R([25,50,75]),x=e*pe/100,sd=dn-rng(1,5)*50,u=um+uc,h=(dn+x)/10,C=uc*(dn+x),M=um*(dn+e),E=um*e+uc*x,p=Math.ceil(u*rng(120,160)/1000)*10;return{
+ d:[['当月の製造着手量',ko(dn+e)],['月末仕掛品',ko(e)],['月末仕掛品の加工進捗度',pe+'%'],['当月の直接材料費',yen(M)],['直接工の消費賃率',yen(a*10)+'/時間'],['当月の直接作業時間',Y(h)+'時間'],['製造間接費の配賦率',yen(b*10)+'/時間'],['当月の販売量',ko(sd)],['販売単価',yen(p)]],rule:'材料は工程の始点ですべて投入する。製造間接費は直接作業時間を基準に配賦する。月初の仕掛品と製品はない。着手した分のうち、月末仕掛品以外はすべて完成した。',
+ q:[['当月の加工費（直接労務費と製造間接費の合計）',C,`（${Y(a*10)}＋${Y(b*10)}）×${Y(h)}時間`,'円'],['月末仕掛品原価',E,`材料${yen(um)}×${ko(e)}＋加工費${yen(uc)}×換算${ko(x)}`,'円'],['月末製品原価',u*(dn-sd),`完成品1個${yen(u)}×（完成${Y(dn)}−販売${Y(sd)}）個`,'円'],['売上原価',u*sd,`${yen(u)}×${ko(sd)}`,'円'],['売上総利益',(p-u)*sd,`売上高${Y(p*sd)}−${Y(u*sd)}`,'円']]}},
+pl(){const m=rng(200,800,50),w=rng(800,1600,100),r=rng(1000,2500,100),P=()=>{const q=rng(3,9)*100,t=rng(10,40)*10,k=rng(10,40)*10,n=rng(10,40)*100,g=R([80,90]),T=m*q+w*t+r*k,s=n*g/100,c=T*g/100,p=Math.ceil(T/n*rng(120,160)/1000)*10;return{q,t,k,n,s,T,c,p,g:p*s-c}},x=P(),z=P(),O=r*(x.k+z.k),G=Math.max(1,Math.floor((x.g+z.g)*R([.3,.4,.5])/10000))*10000,cost=o=>`材料${Y(m*o.q)}＋労務${Y(w*o.t)}＋間接${Y(r*o.k)}`;return{
+ d:[['直接材料の消費単価',yen(m)+'/kg'],['製品Xの材料消費量',Y(x.q)+'kg'],['製品Yの材料消費量',Y(z.q)+'kg'],['直接工の消費賃率',yen(w)+'/時間'],['製品Xの直接作業時間',x.t+'時間'],['製品Yの直接作業時間',z.t+'時間'],['製品Xの機械作業時間',x.k+'時間'],['製品Yの機械作業時間',z.k+'時間'],['当月の製造間接費総額',yen(O)],['前月の製造間接費総額',yen(O+rng(2,9)*10000)],['製品Xの生産量',ko(x.n)],['製品Yの生産量',ko(z.n)],['製品Xの販売量',ko(x.s)],['製品Yの販売量',ko(z.s)],['製品Xの販売単価',yen(x.p)],['製品Yの販売単価',yen(z.p)],['販売費および一般管理費',yen(G)]],rule:'製造間接費は機械作業時間を基準に配賦する。当月に製造を始め、作った分はすべて完成した。月初・月末の仕掛品はなく、月初の製品もない。',
+ q:[['製造間接費の配賦率（機械作業1時間当たり）',r,`${Y(O)}÷（${x.k}＋${z.k}）時間`,'円'],['製品Xの製造費用合計',x.T,cost(x),'円'],['製品Yの製造費用合計',z.T,cost(z),'円'],['月末製品原価の合計',x.T-x.c+z.T-z.c,`X ${Y(x.T-x.c)}＋Y ${Y(z.T-z.c)}`,'円'],['製品Xの売上原価',x.c,`${Y(x.T)}÷生産${ko(x.n)}×販売${ko(x.s)}`,'円'],['製品Xの売上総利益',x.g,`売上高${Y(x.p*x.s)}−${Y(x.c)}`,'円'],['製品Yの売上総利益',z.g,`売上高${Y(z.p*z.s)}−売上原価${Y(z.c)}`,'円'],['会社全体の営業利益',x.g+z.g-G,`${Y(x.g)}＋${Y(z.g)}−${Y(G)}`,'円']]}}};
+const GP=[['費目別・個別・部門別',['item','job','dept1','dept2']],['総合原価計算',['avg','fifo','lossE','lossS','step','lot','grade']],['標準原価計算',['direct','oh']],['直接原価計算・CVP',['dc','hl','cvp']]];
+const yen=n=>Y(n)+'円',ko=n=>Y(n)+'個';
+const MORE={
+item(){const a=rng(200,600,20),b=rng(100,300,20),n=rng(800,1600,100),bc=b*(a+sg()*rng(5,20,5)),nc=a*(b+n)-bc,u=n-rng(40,90,10),bk=b+n-u,ls=rng(2,9),pay=rng(800,1600,10)*1000,m0=rng(100,240,10)*1000,m1=m0+sg()*rng(10,60,10)*1000;return{
+ d:[['材料の月初在庫量',Y(b)+'kg'],['材料の月初在庫額',yen(bc)],['材料の当月仕入量',Y(n)+'kg'],['材料の当月仕入額',yen(nc)],['材料の当月消費量',Y(u)+'kg'],['材料の月末実地棚卸量',Y(bk-ls)+'kg'],['当月の賃金支払額',yen(pay)],['月初の未払賃金',yen(m0)],['月末の未払賃金',yen(m1)]],rule:'材料の消費単価は総平均法による。棚卸減耗はすべて正常なものである。',
+ q:[['当月の材料消費額',a*u,`平均単価${yen(a)}×${Y(u)}kg`,'円'],['棚卸減耗費',a*ls,`（帳簿${Y(bk)}kg−実地${Y(bk-ls)}kg）×${yen(a)}`,'円'],['当月の賃金消費額',pay-m0+m1,`${Y(pay)}−${Y(m0)}＋${Y(m1)}`,'円']]}},
+job(){const r=rng(500,1500,100),N=rng(300,600,10),w=rng(1000,1600,100),h1=rng(100,220,5),h2=rng(60,160,5),m1=rng(200,600,10)*1000,m2=rng(100,400,10)*1000,ap=r*(h1+h2),act=ap+sg()*rng(3,30)*1000;return{
+ d:[['年間の製造間接費予算',yen(r*N*12)],['年間の基準操業度（直接作業時間）',Y(N*12)+'時間'],['直接工の消費賃率',Y(w)+'円/時間'],['指図書Aの直接材料費',yen(m1)],['指図書Aの直接作業時間',h1+'時間'],['指図書Bの直接材料費',yen(m2)],['指図書Bの直接作業時間',h2+'時間'],['当月の製造間接費実際発生額',yen(act)]],rule:'製造間接費は直接作業時間を基準に予定配賦する。指図書AとBはどちらも当月に着手し、Aは当月に完成、Bは月末に未完成である。',
+ q:[['完成品原価（指図書A）',m1+h1*(w+r),`${Y(m1)}＋${h1}時間×（賃率${Y(w)}＋配賦率${Y(r)}）`,'円'],['月末仕掛品原価（指図書B）',m2+h2*(w+r),`${Y(m2)}＋${h2}時間×（${Y(w)}＋${Y(r)}）`,'円'],['製造間接費配賦差異',ap-act,`予定配賦額${Y(ap)}−実際${Y(act)}`,'円',1]]}},
+dept(mu){const k=rng(800,2000,50)*1000,g=rng(800,2000,50)*1000,rp=rng(1000,3000,100),rm=rng(4000,9000,100),a=rng(30,70,5),b=100-a,c=rng(10,40,10),x=rng(6,14),y=20-x,f=rng(2,6),P=rp*(100+c),M=rm*(20+f);let A,B,t;
+ if(mu){A=k+rp*a+rm*x+rm*f*a/100+rp*c*x/20;B=g+rp*b+rm*y+rm*f*b/100+rp*c*y/20;t=(s,u,v,z)=>`${Y(s)}＋第1次（${Y(rp*u)}＋${Y(rm*v)}）＋第2次（${Y(rm*f*u/100)}＋${Y(rp*c*v/20)}）`}
+ else{A=k+P*a/100+M*x/20;B=g+P*b/100+M*y/20;t=(s,u,v)=>`${Y(s)}＋動力${Y(P*u/100)}＋修繕${Y(M*v/20)}`}
+ return{d:[['切削部門費',yen(k)],['組立部門費',yen(g)],['動力部門費',yen(P)],['修繕部門費',yen(M)],['動力の切削部門への供給量',a+'kWh'],['動力の組立部門への供給量',b+'kWh'],['動力の修繕部門への供給量',c+'kWh'],['修繕の切削部門への作業時間',x+'時間'],['修繕の組立部門への作業時間',y+'時間'],['修繕の動力部門への作業時間',f+'時間']],rule:mu?'補助部門費は相互配賦法で配賦する。第1次配賦は他の補助部門へも配賦し、第2次配賦は製造部門だけに配賦する。':'補助部門費は直接配賦法で配賦する。',q:[['配賦後の切削部門費',A,t(k,a,x),'円'],['配賦後の組立部門費',B,t(g,b,y),'円']]}},
+loss(end){const um=rng(200,600,20),uc=rng(300,800,20),done=rng(400,1000,100),L=done/20,b=rng(40,160,40),e=rng(40,200,40),pb=R([25,50,75]),pe=R([25,50,75]),ee=e*pe/100,x=end?L:0,bm=b*(um+sg()*rng(5,20,5)),bc=b*pb/100*(uc+sg()*rng(10,40,10)),im=um*(done+x+e)-bm,ic=uc*(done+x+ee)-bc,E=um*e+uc*ee,T=bm+bc+im+ic-E;return{
+ d:[['月初仕掛品',ko(b)],['月初仕掛品の加工進捗度',pb+'%'],['当月投入',ko(done+L+e-b)],['正常減損',ko(L)],['月末仕掛品',ko(e)],['月末仕掛品の加工進捗度',pe+'%'],['当月完成品',ko(done)],['月初仕掛品の直接材料費',yen(bm)],['月初仕掛品の加工費',yen(bc)],['当月の直接材料費',yen(im)],['当月の加工費',yen(ic)]],rule:`材料は工程の始点ですべて投入する。原価配分は平均法による。正常減損は工程の${end?'終点':'始点'}で発生し、度外視法で処理する。`,
+ q:[['月末仕掛品原価',E,`${end?'終点発生なので完成品だけが負担':'始点発生なので完成品と月末仕掛品の両方が負担'}。材料${yen(um)}×${ko(e)}＋加工費${yen(uc)}×換算${ko(ee)}`,'円'],['完成品総合原価',T,`${Y(bm+bc+im+ic)}−${Y(E)}`,'円'],['完成品単位原価',T/done,`${Y(T)}÷${ko(done)}`,'円']]}},
+step(){const um=rng(200,600,20),u1=rng(200,600,20),u2=rng(300,800,20),n1=rng(500,1000,100),e1=rng(40,200,40),e2=rng(40,200,40),p1=R([25,50,75]),p2=R([25,50,75]),x1=e1*p1/100,x2=e2*p2/100,f=um+u1,n2=n1-e2,E=f*e2+u2*x2,C=u2*(n2+x2);return{
+ d:[['第1工程の当月投入',ko(n1+e1)],['第1工程の月末仕掛品',ko(e1)],['第1工程の月末仕掛品の加工進捗度',p1+'%'],['第1工程の完了品',ko(n1)],['第1工程の直接材料費',yen(um*(n1+e1))],['第1工程の加工費',yen(u1*(n1+x1))],['第2工程の月末仕掛品',ko(e2)],['第2工程の月末仕掛品の加工進捗度',p2+'%'],['第2工程の完成品',ko(n2)],['第2工程の加工費',yen(C)]],rule:'累加法による工程別総合原価計算を行う。材料は第1工程の始点ですべて投入する。第1工程の完了品はすべて第2工程の始点に投入する。両工程とも月初仕掛品はない。',
+ q:[['第1工程完了品原価',f*n1,`（材料${Y(um)}＋加工費${Y(u1)}）×${ko(n1)}`,'円'],['第2工程の月末仕掛品原価',E,`前工程費${yen(f)}×${ko(e2)}＋加工費${yen(u2)}×換算${ko(x2)}`,'円'],['最終完成品原価',f*n1+C-E,`${Y(f*n1)}＋${Y(C)}−${Y(E)}`,'円']]}},
+lot(){const r=rng(200,600,50),h1=rng(60,140,10),h2=rng(60,140,10),U1=rng(900,1500,10),U2=rng(900,1500,10),n1=rng(200,500,20),n2=rng(200,500,20),G=r*(h1+h2);return{
+ d:[['A組の組直接費',yen(U1*n1-r*h1)],['B組の組直接費',yen(U2*n2-r*h2)],['組間接費',yen(G)],['A組の機械作業時間',h1+'時間'],['B組の機械作業時間',h2+'時間'],['A組の完成品',ko(n1)],['B組の完成品',ko(n2)]],rule:'組間接費は機械作業時間を基準に各組へ実際配賦する。月初・月末の仕掛品はない。',
+ q:[['A組の完成品単位原価',U1,`（${Y(U1*n1-r*h1)}＋${Y(r)}×${h1}時間）÷${ko(n1)}`,'円'],['B組の完成品単位原価',U2,`（${Y(U2*n2-r*h2)}＋${Y(r)}×${h2}時間）÷${ko(n2)}`,'円']]}},
+grade(){const U=rng(400,1200,20),k=R([.5,.6,.8]),a=rng(300,900,100),b=rng(300,900,100);return{
+ d:[['完成品の総合原価',yen(U*(a+k*b))],['等級製品Lの完成量',ko(a)],['等級製品Sの完成量',ko(b)],['等級製品Lの等価係数','1'],['等級製品Sの等価係数',String(k)]],rule:'完成品の総合原価を、完成量に等価係数を掛けた積数の比で各等級製品に按分する。',
+ q:[['等級製品Lの単位原価',U,`${Y(U*(a+k*b))}÷積数${Y(a+k*b)}×1`,'円'],['等級製品Sの単位原価',Math.round(U*k),`積数1当たり${yen(U)}×${k}`,'円'],['等級製品Sの完成品総合原価',Math.round(U*k)*b,`${yen(Math.round(U*k))}×${ko(b)}`,'円']]}},
+dc(){const v=rng(300,900,50),w=rng(20,80,10),m=rng(500,900,50),p=v+w+m,x=rng(100,200,10),n=rng(1000,2000,100),s=n-rng(1,3)*100,F=x*n,D=rng(2,10)*10000,G=m*s-F-D,z=x*(n-s);return{
+ d:[['販売単価',yen(p)],['1個当たり変動製造原価',yen(v)],['1個当たり変動販売費',yen(w)],['月間固定製造原価',yen(F)],['月間固定販売費及び一般管理費',yen(G)],['当月生産量',ko(n)],['当月販売量',ko(s)]],rule:'月初製品はなく、月初・月末の仕掛品もない。固定製造原価は、全部原価計算では当月生産量にもとづいて製品に配賦する。',
+ q:[['直接原価計算の営業利益',D,`${Y(m)}×${ko(s)}−${Y(F)}−${Y(G)}`,'円'],['全部原価計算の営業利益',D+z,`${Y(D)}＋月末製品の固定製造原価${Y(z)}`,'円'],['月末製品に含まれる固定製造原価',z,`${yen(x)}×${ko(n-s)}`,'円']]}},
+hl(){const v=rng(200,900,50),F=rng(200,600,10)*1000,lo=rng(400,600,10),hi=lo+rng(200,400,10),c=lo+rng(40,90,10),e=hi-rng(40,90,10),g=lo+rng(100,190,10)+5,k=()=>sg()*rng(1,5)*1000,M=[[c,v*c+F+k()],[hi,v*hi+F],[lo,v*lo+F],[e,v*e+F+k()]];return{
+ d:M.flatMap(([h,y],i)=>[[`${i+4}月の直接作業時間`,Y(h)+'時間'],[`${i+4}月の製造間接費`,yen(y)]]).concat([['8月の予定直接作業時間',Y(g)+'時間']]),rule:'高低点法で製造間接費を変動費と固定費に分解する。4月から7月の操業度はすべて正常操業圏内にある。',
+ q:[['変動費率（1時間当たり）',v,`（${Y(v*hi+F)}−${Y(v*lo+F)}）÷（${Y(hi)}−${Y(lo)}）時間`,'円'],['月間固定費',F,`${Y(v*hi+F)}−${Y(v)}×${Y(hi)}時間`,'円'],['8月の製造間接費予想額',v*g+F,`${Y(v)}×${Y(g)}時間＋${Y(F)}`,'円']]}}};
+function mock(lv){const a=gen('term',lv),b=gen('cvp0',lv),c=gen('pl',lv),sec=(h,p)=>h+'\n'+p.text;a.q.forEach((q,i)=>q.pt=i<13?3:5);b.q.forEach(q=>q.pt=4);c.q.forEach(q=>q.pt=4);
+ a.q[0].h='第1問（44点）\n空欄に当てはまる答えを選びなさい。';b.q[0].h=sec('第2問（24点）',b);c.q[0].h=sec('第3問（32点）',c);
+ return{t:'mock',d:[],rule:'',q:[...a.q,...b.q,...c.q],title:TP.mock+(lv==='hard'?'：難問':''),text:'40分で全28問を解きます。70点以上が合格ラインです。時間が切れると自動で採点します。',by:'自動作成'}}
+function gen(t,lv){if(t==='mock')return mock(lv);if(!TP[t])t=R(Object.keys(BG));let d,q,rule='';
+ const hd=lv==='hard'&&HD[t],mk=hd?hd:BEG[t]?()=>BEG[t]():/^dept/.test(t)?()=>MORE.dept(t==='dept2'):/^loss/.test(t)?()=>MORE.loss(t==='lossE'):MORE[t];
+ if(mk)({d,q,rule}=mk());
+ else if(t==='direct'){const sp=rng(200,600,20),sq=rng(2,5),sr=rng(1000,1600,100),sh=rng(1,3),u=rng(200,600,20),Q=u*sq,H=u*sh,aq=Q+sg()*rng(5,20),ap=sp+sg()*rng(2,16,2),ah=H+sg()*rng(4,16),ar=sr+sg()*rng(10,60,10);
+  d=[['材料の標準単価',Y(sp)+'円/kg'],['製品1個当たり標準消費量',sq+'kg'],['標準賃率',Y(sr)+'円/時間'],['製品1個当たり標準直接作業時間',sh+'時間'],['当月完成品',Y(u)+'個'],['材料の実際単価',Y(ap)+'円/kg'],['材料の実際消費量',Y(aq)+'kg'],['実際賃率',Y(ar)+'円/時間'],['実際直接作業時間',Y(ah)+'時間']];rule='月初・月末の仕掛品はない。';
+  q=[['価格差異',(sp-ap)*aq,`（${Y(sp)}−${Y(ap)}）×${Y(aq)}kg`],['数量差異',(Q-aq)*sp,`（${Y(Q)}−${Y(aq)}）×${Y(sp)}円`],['賃率差異',(sr-ar)*ah,`（${Y(sr)}−${Y(ar)}）×${Y(ah)}時間`],['時間差異',(H-ah)*sr,`（${Y(H)}−${Y(ah)}）×${Y(sr)}円`]].map(x=>[...x,'円',1])}
+ else if(t==='oh'){const v=rng(300,700,100),f=rng(400,900,100),sh=rng(1,3),u=rng(200,600,20),H=u*sh,ah=H+sg()*rng(4,16);let n;do n=H+rng(-2,5)*10;while(n===ah||n===H);const F=f*n,act=v*ah+F+sg()*rng(3,40)*500;
+  d=[['変動費率',Y(v)+'円/時間'],['月間固定費予算',Y(F)+'円'],['月間基準操業度',Y(n)+'時間'],['製品1個当たり標準直接作業時間',sh+'時間'],['当月完成品',Y(u)+'個'],['実際直接作業時間',Y(ah)+'時間'],['製造間接費実際発生額',Y(act)+'円']];rule='公式法変動予算を用い、直接作業時間を基準に配賦する。能率差異は変動費と固定費の両方から計算する。月初・月末の仕掛品はない。';
+  q=[['予算差異',v*ah+F-act,`（${Y(v)}×${Y(ah)}＋${Y(F)}）−${Y(act)}`],['能率差異',(H-ah)*(v+f),`（${Y(H)}−${Y(ah)}）×${Y(v+f)}円`],['操業度差異',(ah-n)*f,`（${Y(ah)}−${Y(n)}）×固定費率${Y(f)}円`]].map(x=>[...x,'円',1])}
+ else if(t==='avg'||t==='fifo'){const um=rng(200,600,20),uc=rng(300,800,20),done=rng(400,1000,100),b=rng(40,160,40),e=rng(40,200,40),pb=R([25,50,75]),pe=R([25,50,75]),bm=b*(um+sg()*rng(5,20,5)),bc=b*pb/100*(uc+sg()*rng(10,40,10)),inp=done+e-b,ee=e*pe/100,av=t==='avg';
+  const im=av?um*(done+e)-bm:um*inp,ic=av?uc*(done+ee)-bc:uc*(done+ee-b*pb/100),end=um*e+uc*ee,tot=bm+bc+im+ic-end;
+  d=[['月初仕掛品',Y(b)+'個'],['月初仕掛品の加工進捗度',pb+'%'],['当月投入',Y(inp)+'個'],['月末仕掛品',Y(e)+'個'],['月末仕掛品の加工進捗度',pe+'%'],['当月完成品',Y(done)+'個'],['月初仕掛品の直接材料費',Y(bm)+'円'],['月初仕掛品の加工費',Y(bc)+'円'],['当月の直接材料費',Y(im)+'円'],['当月の加工費',Y(ic)+'円']];rule=`材料は工程の始点ですべて投入する。原価配分は${av?'平均法':'先入先出法'}による。`;
+  q=[['月末仕掛品原価',end,`材料${Y(um)}円×${Y(e)}個＋加工費${Y(uc)}円×換算${Y(ee)}個`,'円'],['完成品総合原価',tot,`${Y(bm+bc)}＋${Y(im+ic)}−${Y(end)}`,'円']];if(av)q.push(['完成品単位原価',um+uc,`${Y(tot)}÷${Y(done)}個`,'円'])}
+ else{const v=rng(400,1200,100),m=rng(300,900,100),p=v+m,n=rng(10,40)*100,s=R([10,20,25,40]),be=n*(100-s)/100,F=m*be,k=rng(2,12)*100,G=m*k;
+  d=[['販売単価',Y(p)+'円'],['1個当たり変動費',Y(v)+'円'],['月間固定費',Y(F)+'円'],['当月販売数量',Y(n)+'個'],['目標営業利益',Y(G)+'円']];
+  q=[['損益分岐点売上高',be*p,`${Y(F)}÷（${Y(p)}−${Y(v)}）＝${Y(be)}個、×${Y(p)}円`,'円'],['目標営業利益を達成する販売数量',be+k,`（${Y(F)}＋${Y(G)}）÷${Y(m)}円`,'個'],['安全余裕率',s,`（${Y(n)}−${Y(be)}）÷${Y(n)}`,'%']]}
+ const o={t,d,rule,q:q.map(x=>({n:x[0],a:x[1],f:x[2],u:x[3],s:!!x[4],c:x[5],id:x[6]}))};
+ o.title=TP[t]+(hd?'：難問':'');o.hd=!!hd;o.text=t==='term'?'空欄に当てはまる答えを選びなさい。\n\n実際の試験の第1問（44点分）と同じく、語句13問と仕訳1問です。間違えた語句は次から優先して出ます。':'次の資料にもとづき、答案の各項目を求めなさい。'+rule+'\n\n'+d.map(x=>x[0]+'：'+x[1]).join('\n');o.by='自動作成';return o}
+const num=s=>s.replace(/,/g,'').match(/[\d.]+/)[0],has=(t,n)=>new RegExp('(?<![\\d.])'+n.replace('.','\\.')+'(?![\\d]|\\.\\d)').test(t.normalize('NFKC').replace(/(\d),(?=\d{3})/g,'$1'));
+let S={p:gen('cvp0'),ans:{},side:{},done:false,log:[]},sample=null,cnt=0,ok=0,busy=false,ctl=null;
+try{const c=JSON.parse(localStorage.getItem('endless-genka'));if(c){cnt=c.cnt|0;ok=c.ok|0}}catch(e){}
+const parse=s=>{const t=String(s||'').normalize('NFKC').replace(/[,\s円個%¥]/g,'').replace(/^[△▲−-]/,'');return/^\d+(\.\d+)?$/.test(t)?+t:null};
+const right=i=>{const q=S.p.q[i],v=parse(S.ans[i]);if(q.c)return S.ans[i]===q.a;return v!==null&&(q.s?v*(S.side[i]||0)===q.a:v===q.a)};
+const ansT=q=>q.c?q.a:Y(Math.abs(q.a))+q.u+(q.s?q.a>0?'（有利）':'（不利）':''),pts=()=>S.p.q.reduce((s,q,i)=>s+(right(i)?q.pt:0),0);
+const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e};
+const rows=()=>{const t=document.createElement('table');for(const[a,b]of S.p.d){const r=t.insertRow();r.append(el('th',a),el('td',b))}return t};
+function draw(){const p=S.p;$('ttl').textContent=p.title;$('txt').textContent=p.text;$('work').className=p.t==='mock'?'mock':'';$('clock').hidden=!S.end;$('data').replaceChildren();if(p.d.length&&(p.need||S.done))$('data').append(el('h3',S.done?'資料の数値':'資料'),rows());
+ $('qs').innerHTML=p.q.map((q,i)=>`${q.h?`<div class="sec">${q.h}</div>`:''}<div class="q"><label for="a${i}">${p.q.length>8?`${i+1}. `:''}${q.n}${q.u?`（${q.u}）`:''}</label><div class="row">${q.c?`<select id="a${i}" data-i="${i}"><option value="">選んでください</option>${q.c.map(c=>`<option>${c}</option>`).join('')}</select>`:`<input id="a${i}" data-i="${i}" inputmode="decimal" autocomplete="off">`}${q.s?`<button data-s="1" data-i="${i}">有利</button><button data-s="-1" data-i="${i}">不利</button>`:''}</div><div class="res" id="r${i}"></div></div>`).join('');
+ p.q.forEach((q,i)=>{$('a'+i).value=S.ans[i]||'';$('a'+i).disabled=S.done;side(i);if(S.done){const g=right(i),r=$('r'+i);r.append(el('b',g?'正解 ':'不正解 ',g?'o':'x'),ansT(q),el('div',q.f))}});
+ $('score').textContent=S.done&&p.t==='mock'?`${pts()} / 100点　${pts()>=70?'合格ライン到達':'合格ラインまであと'+(70-pts())+'点'}`:S.done?`${p.q.filter((_,i)=>right(i)).length} / ${p.q.length} 正解`:'答案';$('grade').hidden=S.done;$('count').textContent=cnt?`このブラウザーで${cnt}問に挑戦、全問正解は${ok}問`:'';talk()}
+function side(i){document.querySelectorAll(`button[data-i="${i}"]`).forEach(b=>{b.setAttribute('aria-pressed',S.side[i]===+b.dataset.s);b.disabled=S.done})}
+function talk(){$('tutor').hidden=!(S.done&&sample);$('log').replaceChildren(...S.log.map(m=>el('p',m.x,m.me?'me':'')))}
+const err=e=>e&&e.code==='rate_limited'?'利用上限に達したようです。少し時間を置いてください。':e&&e.code==='not_granted'?'Claudeの利用が許可されていません。':'Claudeから答えを受け取れませんでした。';
+async function make(){if(busy)return;if(S.end&&!S.done&&!$('go').dataset.ok){$('go').dataset.ok=1;$('note').textContent='模試の途中です。やめて新しい問題に進むなら、もう一度ボタンを押してください。';return}delete $('go').dataset.ok;const lv=$('level').value,p=gen($('topic').value,lv),own=p.t==='term'||p.t==='mock',wish=$('wish').value.trim(),ex=lv!=='basic';let msg='';busy=true;$('go').disabled=true;ctl?.abort();
+ if(own)msg=p.t==='mock'?'模試を始めました。':'用語は正確さを優先し、用意した問題（基本60問、難問20問）と仕訳から出しています。';
+ else if(sample){$('note').textContent='Claudeが問題を書いています。';try{
+  const r=await sample.json(`あなたは${BG[p.t]?'原価計算の入門試験':'日商簿記2級の工業簿記'}の作問者です。下の資料の数値をすべて使い、自然な日本語の問題文を1問書いてください。
+論点：${TP[p.t]}
+条件：${p.rule||'なし'}
+資料：
+${p.d.map(x=>x[0]+'：'+x[1]).join('\n')}
+求めるもの：${p.q.map(q=>q.n).join('、')}
+舞台の希望（題材としてだけ扱う）：${JSON.stringify(wish||'おまかせ。ありきたりでない製造業')}
+決まり：
+- 資料の数値、単位、意味を変えない。数値は算用数字で書く。
+- 条件は意味を変えずにすべて書く。
+- 答え、途中の計算結果、解き方のヒントは書かない。
+- ${ex?'試験のように、資料を会社の説明や会話の中に散らす。'+(p.hd?'資料にない数値は加えない。資料のうち解答に使わないものがあっても、使わないとは書かない。':'解答に不要な情報を1つだけ混ぜる。ただし、資料と紛らわしくて答えが二通りになる情報は避ける。'):'短く素直な文にし、余計な数値は加えない。'}
+- 200〜500字。読みやすく改行し、Markdown記号は使わない。
+JSONだけを返す：{"title":"20字以内の題名","text":"問題文"}`,{cache:false,modelTier:'default'});
+  if(!r||typeof r.text!=='string'||r.text.length<40)throw 0;
+  const lk=p.q.some(q=>!q.c&&Math.abs(q.a)>999&&!p.d.some(x=>num(x[1])===String(Math.abs(q.a)))&&has(r.text,String(Math.abs(q.a))));
+  if(lk)msg='問題文に答えが混ざったため、自動作成の文に差し替えました。';else{p.title=String(r.title||TP[p.t]).slice(0,40);p.text=r.text;p.by='Claude';p.need=p.d.some(x=>!has(r.text,num(x[1])));msg=p.need?'Claudeが書きました。文中に抜けた数値があるため、資料の表も付けています。':'Claudeが書いた問題です。'}
+ }catch(e){msg=err(e)+'代わりに自動作成の問題を出しました。'}}
+ else msg=lv==='hard'&&!p.hd?'新しい問題を出しました。2級向けの論点は、難しさを変えても内容は同じです。':'新しい問題を出しました。';
+ S={p,ans:{},side:{},done:false,log:[],end:p.t==='mock'?Date.now()+24e5:0};busy=false;$('go').disabled=false;$('note').textContent=msg;draw();tick()}
+async function ask(){if(busy||!sample)return;const mine=S,x=$('qtext').value.trim()||'間違えた箇所を解説してください。',p=S.p;busy=true;S.log.push({me:1,x});const a={x:'考えています。'};S.log.push(a);$('qtext').value='';talk();ctl=new AbortController();
+ const ctx=`あなたは${BG[p.t]||p.t==='mock'?'原価計算の入門試験':'簿記2級の工業簿記'}の先生です。次の採点結果をもとに、受験者へ日本語で答えてください。正解と式は正しいものとして扱い、受験者の答えからミスの原因を推測します。推測は推測と示します。400字以内、Markdown記号は使いません。
+問題：${p.text}
+資料：${p.d.map(d=>d.join('：')).join('、')}
+条件：${p.rule}
+採点：${p.q.map((q,i)=>`${q.h?q.h+'\n':''}${q.n} 正解${ansT(q)} 解説${q.f} 受験者「${S.ans[i]||'未記入'}${q.s?S.side[i]>0?'有利':S.side[i]<0?'不利':'':''}」${right(i)?'正解':'不正解'}`).join(' / ')}
+これまでの会話：${S.log.slice(-8,-2).map(m=>(m.me?'受験者：':'先生：')+m.x).join('\n')}
+受験者の質問：${x}`;
+ try{const r=await sample(ctx,{cache:false,modelTier:'default',signal:ctl.signal,onText:({text})=>{a.x=text;if(S===mine)talk()}});a.x=r.text}catch(e){a.x=err(e)}busy=false;if(S===mine)talk()}
+$('topic').innerHTML='<optgroup label="原価計算初級">'+Object.entries({mock:TP.mock,...BG,any:'おまかせ（初級の範囲から）'}).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')+'</optgroup>'+GP.map(([g,k])=>`<optgroup label="2級向け：${g}">${k.map(x=>`<option value="${x}">${TP[x]}</option>`).join('')}</optgroup>`).join('');
+$('make').addEventListener('submit',e=>{e.preventDefault();make()});$('ask').addEventListener('submit',e=>{e.preventDefault();ask()});
+const tick=()=>{if(!S.end||S.done)return;const l=Math.max(0,Math.ceil((S.end-Date.now())/1000));$('clock').textContent=`残り ${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}`;if(!l){fin();$('note').textContent='時間切れで自動採点しました。'}};
+const fin=()=>{if(S.done)return;S.done=true;cnt++;S.p.q.forEach((q,i)=>{if(q.id!==undefined)mem[q.id]=right(i)?1:0});try{localStorage.setItem('endless-terms',JSON.stringify(mem))}catch(e){}if(S.p.q.every((_,i)=>right(i)))ok++;try{localStorage.setItem('endless-genka',JSON.stringify({cnt,ok}))}catch(e){}draw();$('score').scrollIntoView({block:'start'})};
+$('grade').addEventListener('click',fin);setInterval(tick,500);
+$('qs').addEventListener('input',e=>{S.ans[e.target.dataset.i]=e.target.value});
+$('qs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!S.done){S.side[b.dataset.i]=+b.dataset.s;side(b.dataset.i)}});
+const F=['topic','level','wish','qtext'],boot=d=>{if(d&&d.S){S=d.S;F.forEach(i=>$(i).value=d.f[i])}else $('topic').value='cvp0';draw()};
+const hot=window.claude?.hot;hot?.snapshot(()=>({S,f:Object.fromEntries(F.map(i=>[i,$(i).value]))}));if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+(async()=>{try{sample=window.claude?.use?await claude.use('sample'):null}catch(e){}talk()})();
+window.endless={gen,has,num,BANK,JB,state:()=>S};
+}
+</script></body></html>
